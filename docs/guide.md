@@ -39,7 +39,7 @@ nrr --new-window --goto 42 gpui/src/main.rs
 
 NotepadRR runs on Wayland and X11 desktops with glibc 2.35 or later, such as Ubuntu 22.04, Debian 12 and Fedora 36. It draws with Vulkan or OpenGL ES. Without a graphics driver, as in some virtual machines, it draws in software. Vulkan software drivers are in `mesa-vulkan-drivers`.
 
-- **Debian, Ubuntu, Fedora and openSUSE:** add the [package repository](https://github.com/0xymg/linux-packages#readme). Updates then come with those of your system. The next two ways install a single package.
+- **Debian, Ubuntu, Fedora and openSUSE:** add the [package repository](https://github.com/0xymg/linux-packages#readme). Updates then come with those of your system. The next two ways install a single package. From 1.0.2 on, such a package adds the repository itself. To switch that off, remove `/etc/apt/sources.list.d/notepadrr.sources`, `/etc/yum.repos.d/notepadrr.repo` or on openSUSE `/etc/zypp/repos.d/notepadrr.repo`. Later versions leave it that way.
 - **Debian and Ubuntu:** install the package from the [release](https://github.com/0xymg/notepadrr/releases) with `sudo apt install ./NotepadRR-VERSION-linux-ARCH.deb`. It includes the `nrr` command.
 - **Fedora and openSUSE:** run `sudo dnf install ./NotepadRR-VERSION-linux-ARCH.rpm`. On openSUSE, use `sudo zypper install --allow-unsigned-rpm` with the same file.
 - **Homebrew:** run `brew install 0xymg/tap/notepadrr`.
@@ -362,7 +362,7 @@ NRR_ARCH=x86_64 scripts/package-linux.sh
 scripts/linux-repository.sh KEY https://0xymg.github.io/linux-packages target/linux-repository dist/NotepadRR-VERSION-BUILD-linux-*.{deb,rpm}
 ```
 
-A web server can offer the folder as it is. It has one file for each kind of system: `notepadrr.sources` belongs in `/etc/apt/sources.list.d` and `notepadrr.repo` in `/etc/yum.repos.d`, or give its address to `zypper addrepo`.
+A web server can offer the folder as it is. It has one file for each kind of system: `notepadrr.sources` belongs in `/etc/apt/sources.list.d` and `notepadrr.repo` in `/etc/yum.repos.d`, or give its address to `zypper addrepo`. The packages bring the same files from `linux`, and the script warns if they differ.
 
 The releases are in [linux-packages](https://github.com/0xymg/linux-packages). Its branch `gh-pages` is the website. To publish a version, replace the folder there. The branch keeps a single commit, as the packages of a version take about 75 MB. A new clone commits with your global Git identity, so set the one you publish with first:
 

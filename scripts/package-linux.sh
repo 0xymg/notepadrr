@@ -111,11 +111,40 @@ Homepage: https://github.com/0xymg/notepadrr
 Description: $summary
 $(sed 's/^/ /' <<< "$description")
 CONTROL
+# A package that somebody downloads brings the repository with it, so that new versions come with
+# the updates of the system. 1.0.2 is the first version that does. The file is added once: who
+# removes it or switches it off keeps it that way.
+shared=/usr/share/notepadrr
+install -D -m 644 linux/notepadrr.sources "$tree$shared/notepadrr.sources"
+cat > "$tree/DEBIAN/postinst" <<POSTINST
+#!/bin/sh
+set -e
+list=/etc/apt/sources.list.d/notepadrr.sources
+if [ "\$1" = configure ] && dpkg --compare-versions "\$2" lt 1.0.2~ && [ ! -e "\$list" ] && [ -d "\${list%/*}" ]; then
+    install -m 644 $shared/notepadrr.sources "\$list"
+fi
+POSTINST
+cat > "$tree/DEBIAN/postrm" <<'POSTRM'
+#!/bin/sh
+set -e
+if [ "$1" = purge ]; then
+    rm -f /etc/apt/sources.list.d/notepadrr.sources
+fi
+POSTRM
+chmod 755 "$tree/DEBIAN/postinst" "$tree/DEBIAN/postrm"
 output=dist/$name-$version-$build-linux-$arch
 dpkg-deb --root-owner-group -Zxz --build "$tree" "$stage/package.deb"
 
 # The package for Fedora and openSUSE, whose names for other packages differ. rpmbuild finds the
 # libraries itself. The steps that are switched off would change files that are ready.
+# dnf and zypper read different folders.
+rm "$tree$shared/notepadrr.sources"
+install -m 644 linux/notepadrr.repo "$tree$shared/notepadrr.repo"
+add_repository="for folder in /etc/yum.repos.d /etc/zypp/repos.d; do
+    if [ -d \$folder ] && [ ! -e \$folder/notepadrr.repo ]; then
+        install -m 644 $shared/notepadrr.repo \$folder/notepadrr.repo || :
+    fi
+done"
 cat > "$stage/package.spec" <<SPEC
 Name: notepadrr
 Version: $release
@@ -135,7 +164,19 @@ $description
 %install
 mkdir -p %{buildroot}
 cp -a "$usr" %{buildroot}/usr
+%post
+if [ "\$1" = 1 ]; then
+$add_repository
+fi
+%triggerpostun -- notepadrr < 1.0.2~
+$add_repository
+%preun
+if [ "\$1" = 0 ]; then
+    rm -f /etc/yum.repos.d/notepadrr.repo /etc/zypp/repos.d/notepadrr.repo
+fi
 %files
+%dir $shared
+$shared/notepadrr.repo
 /usr/bin/*
 /usr/share/applications/*
 /usr/share/icons/hicolor/*/apps/*
@@ -150,7 +191,7 @@ mv "$stage/rpm/RPMS/"*/*.rpm "$stage/package.rpm"
 
 # Desktops without X11 may lack the libraries that read its keyboard. The two for keyboards
 # belong together.
-rm -r "$tree/DEBIAN"
+rm -r "$tree/DEBIAN" "$tree$shared"
 mkdir "$usr/lib"
 for library in libxkbcommon.so.0 libxkbcommon-x11.so.0 libxcb-xkb.so.1; do
     install -m 644 "/usr/lib/$tools/$library" "$usr/lib/$library"

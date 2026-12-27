@@ -78,4 +78,9 @@ gpgcheck=1
 repo_gpgcheck=1
 autorefresh=1
 REPO
+# The packages bring these files with them.
+for file in notepadrr.sources notepadrr.repo; do
+    cmp -s "$folder/$file" "$(dirname "$0")/../linux/$file" ||
+        echo "$file differs from linux/$file, which the packages add to a system" >&2
+done
 echo "$folder"
