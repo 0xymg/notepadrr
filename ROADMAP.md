@@ -1,8 +1,12 @@
 # NotepadRR release plan
 
-**Release** [1.0.1](https://github.com/0xymg/notepadrr/releases/tag/v1.0.1) · macOS 14+ on Apple Silicon and Intel · Linux · [Releases](https://github.com/0xymg/notepadrr/releases) · [Community testing](https://github.com/0xymg/notepadrr/issues)
+**Release** [1.0.2](https://github.com/0xymg/notepadrr/releases/tag/v1.0.2) · macOS 14+ on Apple Silicon and Intel · Linux · [Releases](https://github.com/0xymg/notepadrr/releases) · [Community testing](https://github.com/0xymg/notepadrr/issues)
 
 [Early milestones](#early-milestones) · [Detailed checklist](#0937--search-and-replacement) · [Verification log](#verification-log) · [Changelog](CHANGELOG.md)
+
+## 1.0.2 — Updates for downloaded Linux packages
+
+- [x] Let the Debian and RPM packages add the package repository, once and only if nobody removed or switched it off.
 
 ## 1.0.1 — Menus in the window
 

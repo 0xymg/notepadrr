@@ -2,7 +2,7 @@
 
 [Download NotepadRR](https://github.com/0xymg/notepadrr/releases) · [Roadmap](ROADMAP.md)
 
-## Unreleased
+## 1.0.2
 
 - The Debian and RPM packages add the NotepadRR package repository when you install them. After you download and install one, new versions come with the updates of your system. If you remove or switch off the repository, it stays that way.
 
