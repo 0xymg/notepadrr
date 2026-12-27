@@ -252,54 +252,66 @@ in the next run without them. The scripts now remove their copies.
 
 ## Compared with other editors
 
-Twenty launches per application and size, in rotating order. All three hold the whole
-text: from 10 MiB on, NotepadRR switches to full editing by itself. Its last column is
-what people get when they open such a file, a read-only page. The times are seen from
-outside, from the start of the process until the window looks as it does at the end. The
-CPU time runs until the process is quiet. Median, 95th percentile in brackets
+A diagnostics build of NotepadRR 1.0.2, linked like the release, against Nextpad++ 1.1.4 and
+NotepadNext 0.15, measured on 2026-12-27. Twenty launches per application and size, in
+rotating order, each begun after 30 seconds without a key or pointer event. All three hold
+the whole text: from 10 MiB on, NotepadRR switches to full editing by itself. Its last
+column is what people get when they open such a file, a read-only page, and was measured
+alone right after the others. The times are seen from outside, from the start of the
+process until the window looks as it does at the end. The CPU time runs until the process
+is quiet. Median, 95th percentile in brackets
 ([applications.json](../../benchmarks/open/applications.json)).
 
 | Contents shown (ms) | NotepadRR | Nextpad++ | NotepadNext | NotepadRR, pages |
 | --- | ---: | ---: | ---: | ---: |
-| None | 198 (222) | 390 (428) | 267 (296) |  |
-| 1 MiB | 230 (254) | 465 (500) | 277 (295) |  |
-| 10 MiB | 268 (284) | 473 (553) | 287 (302) | 229 (254) |
-| 100 MiB | 300 (323) | 587 (634) | 374 (395) | 227 (258) |
+| None | 171 (214) | 367 (392) | 257 (275) |  |
+| 1 MiB | 205 (242) | 438 (469) | 264 (282) |  |
+| 10 MiB | 243 (276) | 446 (472) | 261 (276) | 206 (237) |
+| 100 MiB | 274 (294) | 553 (575) | 356 (370) | 205 (240) |
 
 | CPU time until quiet (ms) | NotepadRR | Nextpad++ | NotepadNext | NotepadRR, pages |
 | --- | ---: | ---: | ---: | ---: |
-| None | 164 | 370 | 252 |  |
-| 1 MiB | 171 | 437 | 287 |  |
-| 10 MiB | 183 | 449 | 297 | 169 |
-| 100 MiB | 242 | 548 | 387 | 168 |
+| None | 153 | 349 | 249 |  |
+| 1 MiB | 165 | 416 | 283 |  |
+| 10 MiB | 176 | 423 | 283 | 165 |
+| 100 MiB | 235 | 521 | 378 | 172 |
 
 | Peak footprint (MiB) | NotepadRR | Nextpad++ | NotepadNext | NotepadRR, pages |
 | --- | ---: | ---: | ---: | ---: |
 | None | 124 | 145 | 40 |  |
 | 1 MiB | 128 | 170 | 47 |  |
 | 10 MiB | 142 | 206 | 70 | 127 |
-| 100 MiB | 272 | 582 | 264 | 127 |
+| 100 MiB | 272 | 581 | 264 | 127 |
 
-NotepadRR shows its window and the document first at every size and needs the least CPU
-time. NotepadNext has the lowest peak without a document and up to 10 MiB, and nearly the
-same one with 100 MiB. At rest NotepadRR needs the least memory, once the graphics driver
-has given its share back.
+NotepadRR shows the document first at every size and needs the least CPU time. NotepadNext
+has the lowest peak without a document and up to 10 MiB, and a slightly lower one with
+100 MiB. Thirty seconds later NotepadRR needs the least memory, once the graphics driver
+has given its share back. Five seconds after the launch NotepadNext still needs less with
+1 and 100 MiB. NotepadRR also idles lowest. The two tables below are medians of three
+launches.
 
 | Footprint after 1, 5 and 30 s (MiB) | NotepadRR | Nextpad++ | NotepadNext | NotepadRR, pages |
 | --- | ---: | ---: | ---: | ---: |
-| None | 124 / 31 / 31 | 144 / 48 / 52 | 40 / 41 / 39 |  |
-| 1 MiB | 128 / 36 / 36 | 164 / 164 / 167 | 44 / 46 / 43 |  |
-| 100 MiB | 272 / 273 / 180 | 576 / 576 / 579 | 262 / 263 / 263 | 127 / 35 / 34 |
+| None | 124 / 32 / 31 | 144 / 48 / 51 | 38 / 40 / 40 |  |
+| 1 MiB | 128 / 80 / 35 | 165 / 164 / 167 | 44 / 46 / 42 |  |
+| 100 MiB | 273 / 274 / 181 | 576 / 576 / 579 | 261 / 263 / 263 | 127 / 71 / 34 |
 
 | Idle CPU time (ms per s) | NotepadRR | Nextpad++ | NotepadNext | NotepadRR, pages |
 | --- | ---: | ---: | ---: | ---: |
-| None | 0.6 | 6.1 | 4.6 |  |
-| 1 MiB | 0.7 | 14.4 | 31.6 |  |
-| 100 MiB | 5.2 | 14.9 | 35.4 | 0.7 |
+| None | 0.7 | 5.6 | 4.8 |  |
+| 1 MiB | 0.8 | 13.8 | 35.8 |  |
+| 100 MiB | 5.4 | 14.0 | 35.6 | 0.7 |
 
-An earlier series of the day is in the same file. macOS then still listed the deleted test
-copies of NotepadRR, which slowed down its launch alone. It needed 238 to 335 ms, and
-NotepadNext was 11 ms faster with 1 MiB and 37 ms faster with 10 MiB.
+No launch of these series was disturbed. An attempt earlier that day is not in the file:
+other windows lay over the middle of the screen, where NotepadRR and the empty window of
+Nextpad++ open, so NotepadRR stopped drawing and the script left out nearly all its launches.
+
+The file also holds the series of 2026-12-25 with a build between 1.0.0-rc.2 and 1.0.0-rc.3.
+Without a document it had 198 ms for NotepadRR, 390 for Nextpad++ and 267 for NotepadNext.
+All three were faster this time, so the difference does not show what changed in NotepadRR.
+In the first series of that day macOS still listed the deleted test copies of NotepadRR, which slowed down its launch
+alone. It needed 238 to 335 ms, and NotepadNext was 11 ms faster with 1 MiB and 37 ms faster
+with 10 MiB.
 
 ## Compared with Sublime Text
 

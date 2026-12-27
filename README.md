@@ -132,6 +132,20 @@ We tested the development build on an Apple silicon MacBook Pro running macOS 27
 
 Startup timing begins inside the app. Memory at rest is the physical footprint. The other memory figures show resident set size (RSS). The table is from 1.0.0-rc.3. Since 1.0.0-rc.4 the functions that run at launch lie side by side in the application, and the peak while editing a 100 MiB file was 245 MiB in a later series of ten runs. See the [results, the comparison with other editors and the raw data](docs/performance/OPTIMIZATION_RESULTS.md) and the [earlier launch measurements](PERFORMANCE.md).
 
+Against two other editors that follow Notepad++, measured from outside on the same Mac (medians, lower is better, the lowest in bold):
+
+| | NotepadRR 1.0.2 | Nextpad++ 1.1.4 | NotepadNext 0.15 |
+| --- | ---: | ---: | ---: |
+| Launch until the window shows | **171 ms** | 367 ms | 257 ms |
+| Open a 100 MiB file, whole file loaded | **274 ms** | 553 ms | 356 ms |
+| CPU time for the launch | **153 ms** | 349 ms | 249 ms |
+| Peak memory during the launch | 124 MiB | 145 MiB | **40 MiB** |
+| Peak memory with a 100 MiB file, whole file loaded | 272 MiB | 581 MiB | **264 MiB** |
+| Memory 30 seconds after the launch | **31 MiB** | 51 MiB | 40 MiB |
+| Idle CPU time per second | **0.7 ms** | 5.6 ms | 4.8 ms |
+
+Rows that name no file are without a document. About 90 MiB of NotepadRR's peak belong to the graphics driver, which gives them back once nothing is drawn. NotepadRR opens a file of 10 MiB or more as read-only pages, which takes 205 ms and peaks at 127 MiB with 100 MiB; for this table it switched to full editing. It ran as a diagnostics build with a new profile at every launch. The launch and peak figures come from 20 launches, the last two rows from 3. The [comparison](docs/performance/OPTIMIZATION_RESULTS.md#compared-with-other-editors) has every size and the conditions.
+
 Against Sublime Text 4 (build 4215) on the same Mac, a diagnostics build of NotepadRR 1.0.0 has its window on the screen after 214 ms instead of 326. A 100 MiB file looks final in it after 309 ms instead of 1,252, or 1,120 with word wrap turned off in Sublime Text. NotepadRR needs half the CPU time or less while it starts. Up to 10 MiB it peaks at less than half the memory, and without a document or with 1 MiB it rests at a third. With 100 MiB held in full it peaks at 272 MiB instead of 415, but Sublime Text then idles lower and holds less memory five seconds later. The [comparison](docs/performance/OPTIMIZATION_RESULTS.md#compared-with-sublime-text) has the tables and says what they leave out.
 
 ## Build on macOS
