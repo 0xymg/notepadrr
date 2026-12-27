@@ -45,7 +45,33 @@ Launch NotepadRR from Applications. To enable Finder shortcuts or make it your d
 
 ### Linux
 
-NotepadRR runs on Wayland and X11. Download the package for your distribution:
+NotepadRR runs on Wayland and X11, on x86_64 and arm64. Your distribution does not have it in its own repositories, so add ours once. New versions then come with the updates of your system.
+
+Debian and Ubuntu:
+
+```sh
+sudo curl -fsSLo /etc/apt/sources.list.d/notepadrr.sources https://0xymg.github.io/linux-packages/notepadrr.sources
+sudo apt update
+sudo apt install notepadrr
+```
+
+Fedora:
+
+```sh
+sudo curl -fsSLo /etc/yum.repos.d/notepadrr.repo https://0xymg.github.io/linux-packages/notepadrr.repo
+sudo dnf install notepadrr
+```
+
+openSUSE:
+
+```sh
+sudo zypper addrepo https://0xymg.github.io/linux-packages/notepadrr.repo
+sudo zypper install notepadrr
+```
+
+`dnf` and `zypper` ask once whether to trust the [signing key](https://github.com/0xymg/linux-packages#signing-key).
+
+Homebrew works on Linux too, with the same command as above. Or download a single package:
 
 | Distribution | x86_64 | arm64 |
 | --- | --- | --- |
@@ -53,9 +79,9 @@ NotepadRR runs on Wayland and X11. Download the package for your distribution:
 | Fedora and openSUSE | [rpm](https://github.com/0xymg/notepadrr/releases/download/v1.0.1/NotepadRR-1.0.1-86-linux-x86_64.rpm) | [rpm](https://github.com/0xymg/notepadrr/releases/download/v1.0.1/NotepadRR-1.0.1-86-linux-arm64.rpm) |
 | Others | [AppImage](https://github.com/0xymg/notepadrr/releases/download/v1.0.1/NotepadRR-1.0.1-86-linux-x86_64.AppImage) | [AppImage](https://github.com/0xymg/notepadrr/releases/download/v1.0.1/NotepadRR-1.0.1-86-linux-arm64.AppImage) |
 
-Install it with `sudo apt install ./NotepadRR-*.deb` or `sudo dnf install ./NotepadRR-*.rpm`, on openSUSE with `sudo zypper install --allow-unsigned-rpm ./NotepadRR-*.rpm`. Make the AppImage executable and run it, or use Homebrew as above.
+Install it with `sudo apt install ./NotepadRR-*.deb` or `sudo dnf install ./NotepadRR-*.rpm`, on openSUSE with `sudo zypper install --allow-unsigned-rpm ./NotepadRR-*.rpm`. Make the AppImage executable and run it. Get new versions of a single package from the releases.
 
-To get new versions together with the updates of your system, add the [package repository](https://github.com/0xymg/linux-packages#readme) for `apt`, `dnf` or `zypper` instead. The guide lists [the differences from the Mac](docs/guide.md#linux).
+The guide lists [the differences from the Mac](docs/guide.md#linux).
 
 Every download has a SHA-256 checksum next to it in the [release](https://github.com/0xymg/notepadrr/releases/tag/v1.0.1).
 
