@@ -394,12 +394,16 @@ impl Pad {
             return;
         }
         if self.settings.prefs.confirm_save_all {
-            let tr = i18n::labels(self.settings.prefs.turkish);
+            let turkish = self.settings.prefs.turkish;
+            let tr = i18n::labels(turkish);
             let answer = w.prompt(
                 PromptLevel::Info,
                 tr("Save all modified documents?"),
                 Some(&format!("{} {}", batch.pending.len(), tr("documents"))),
-                &[tr("Save All"), tr("Cancel")],
+                &[
+                    i18n::answer("Save All", turkish),
+                    i18n::answer("Cancel", turkish),
+                ],
                 cx,
             );
             cx.spawn_in(w, async move |view, cx| {

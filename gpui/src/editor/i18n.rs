@@ -124,6 +124,16 @@ pub(super) fn labels(turkish: bool) -> fn(&'static str) -> &'static str {
         |key| translated(key, false).unwrap_or(key)
     }
 }
+// GPUI knows the cancel and ok roles only from the English button text, so a
+// translated label has to keep its role explicitly.
+pub(super) fn answer(label: &'static str, turkish: bool) -> PromptButton {
+    let text = labels(turkish)(label);
+    match label {
+        "Cancel" => PromptButton::cancel(text),
+        "OK" => PromptButton::ok(text),
+        _ => PromptButton::new(text),
+    }
+}
 
 fn localize(menu: &mut Menu, turkish: bool) {
     if let Some(title) = translated(&menu.name, turkish) {
@@ -271,6 +281,24 @@ mod tests {
     use crate::editor::{NewTab, ViewChecks, document_menus, languages, syntax};
     use std::collections::HashSet;
 
+    #[test]
+    fn translated_answers_keep_the_cancel_and_ok_roles() {
+        use super::answer;
+        use crate::editor::PromptButton;
+        assert_eq!(answer("Cancel", true), PromptButton::cancel("İptal"));
+        assert_eq!(answer("OK", true), PromptButton::ok("Tamam"));
+        assert_eq!(answer("Save", true), PromptButton::new("Kaydet"));
+        assert_eq!(answer("Cancel", false), PromptButton::cancel("Cancel"));
+        // Only our own label has the role, not a document of that name.
+        assert_eq!(answer("cancel", false), PromptButton::new("cancel"));
+        super::install("Cancel\tAbbrechen").unwrap();
+        super::activate(true);
+        assert_eq!(answer("Cancel", false), PromptButton::cancel("Abbrechen"));
+        super::install("File\tDatei").unwrap();
+        assert_eq!(answer("Cancel", false), PromptButton::cancel("Cancel"));
+        super::activate(false);
+        super::install("").unwrap();
+    }
     #[test]
     fn dialog_and_status_translations_preserve_user_values() {
         for label in [

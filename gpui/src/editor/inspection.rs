@@ -215,11 +215,11 @@ impl Pad {
                 if t.editor != editor || t.revision != revision {
                     return None;
                 }
-                let (title, buttons) = if tr {
-                    ("Özet", ["Tamam", "Panoya Kopyala"])
-                } else {
-                    ("Summary", ["OK", "Copy to Clipboard"])
-                };
+                let title = i18n::labels(tr)("Summary");
+                let buttons = [
+                    i18n::answer("OK", tr),
+                    i18n::answer("Copy to Clipboard", tr),
+                ];
                 Some(w.prompt(PromptLevel::Info, title, Some(&body), &buttons, cx))
             }) else {
                 return;
