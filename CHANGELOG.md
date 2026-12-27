@@ -2,7 +2,7 @@
 
 [Download NotepadRR](https://github.com/0xymg/notepadrr/releases) · [Roadmap](ROADMAP.md)
 
-## Unreleased
+## 1.0.1
 
 - On a Mac you can remove the menus from the window with **View → Show Menus in Window** or in **Preferences → General**. The document name then moves to the left, and a click on it switches between the name and the full path. The macOS menu bar keeps every menu.
 

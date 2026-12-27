@@ -95,7 +95,7 @@ For the CLI, Finder and Quick Look tests, point `NRR_TEST_APP` at a verified cop
 
 These checks exercise the executable, bundle resources and native test harnesses. Check live extension registration, Finder menus, Quick Look and user defaults separately in a test login.
 
-The installation unit tests simulate PlugInKit records. For the [live installation checks](docs/parity.md#installation-checks-in-0952), run `python3 scripts/check-installation.py --expect 1.0.0 85` from Terminal in the test login, substituting the exact release and build under test. An unavailable PlugInKit connection leaves the check incomplete.
+The installation unit tests simulate PlugInKit records. For the [live installation checks](docs/parity.md#installation-checks-in-0952), run `python3 scripts/check-installation.py --expect 1.0.1 86` from Terminal in the test login, substituting the exact release and build under test. An unavailable PlugInKit connection leaves the check incomplete.
 
 ## Rehearse updates
 
