@@ -8,6 +8,8 @@ pub(super) struct Frame {
     menu_widths: Vec<Pixels>,
     visible_menus: usize,
     title_space: Pixels,
+    /// Show the path instead of the name while the menus are hidden.
+    show_path: bool,
     drag: bool,
     native_pending: bool,
     pub dirty: bool,
@@ -24,6 +26,7 @@ impl Frame {
             menu_widths: Vec::new(),
             visible_menus: 0,
             title_space: Pixels::ZERO,
+            show_path: false,
             drag: false,
             native_pending: false,
             dirty: true,
@@ -80,6 +83,9 @@ impl Pad {
                 Menu::new("View").items([
                     MenuItem::action("Always on Top", AlwaysOnTop).checked(checks.views.top),
                     MenuItem::action("Folder as Workspace", ToggleFolders),
+                    #[cfg(target_os = "macos")]
+                    MenuItem::action("Show Menus in Window", ToggleWindowMenus)
+                        .checked(checks.symbols.window_menus),
                 ]),
                 tools::menu(),
                 tools::run_menu(&self.commands),
@@ -100,20 +106,26 @@ impl Pad {
         i18n::menus(menus, turkish)
     }
 
-    pub(super) fn update_menus(&mut self, w: &mut Window, cx: &mut Context<Self>) {
-        let dirty = std::mem::take(&mut self.frame.dirty);
+    // Linux has no menu bar outside the window, so its menus always stay here.
+    fn hides_menus(&self) -> bool {
+        cfg!(target_os = "macos") && !self.settings.prefs.window_menus
+    }
+
+    /// Fit the menus into the title row. Returns false if nothing changed.
+    fn update_window_menus(
+        &mut self,
+        dirty: bool,
+        available: Pixels,
+        w: &Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
         let rem = w.rem_size();
-        #[cfg(not(target_os = "linux"))]
-        let buttons = px(60.);
-        #[cfg(target_os = "linux")]
-        let buttons = linux::controls_width(w, cx);
-        let available = chrome::viewport(w).width - buttons - rem;
         let layout = |widths: &[Pixels]| fit_menus(widths, available - px(48.), rem * 2.25);
         if !dirty {
             let (visible, used) = layout(&self.frame.menu_widths);
             self.frame.title_space = available - used;
             if visible == self.frame.visible_menus {
-                return;
+                return false;
             }
         }
         let bar = self.build_menus();
@@ -144,6 +156,28 @@ impl Pad {
                 .collect(),
         );
         self.frame.menus.update(cx, |bar, cx| bar.reload(cx));
+        true
+    }
+
+    pub(super) fn update_menus(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        let dirty = std::mem::take(&mut self.frame.dirty);
+        let rem = w.rem_size();
+        #[cfg(not(target_os = "linux"))]
+        let buttons = px(60.);
+        #[cfg(target_os = "linux")]
+        let buttons = linux::controls_width(w, cx);
+        let available = chrome::viewport(w).width - buttons - rem;
+        if self.hides_menus() {
+            // The way out of the distraction free mode stands beside the title.
+            let used = if self.views.options.focus {
+                px(240.)
+            } else {
+                Pixels::ZERO
+            };
+            self.frame.title_space = available - used;
+        } else if !self.update_window_menus(dirty, available, w, cx) {
+            return;
+        }
         if cfg!(not(target_os = "macos"))
             || !dirty
             || self.frame.native_pending
@@ -317,7 +351,18 @@ impl Pad {
         let current = self.tabs.get(self.active);
         // Keep a gap before the title, even when a long filename is truncated.
         let title_space = self.frame.title_space;
-        let filename_width = (title_space - px(132.)).min(px(166.));
+        // Without the menus the title takes their place next to the window buttons.
+        let title_first = self.hides_menus() && !self.views.options.focus;
+        let path = current
+            .and_then(|tab| tab.file.as_ref())
+            .filter(|_| title_first)
+            .map(|file| file.path().display().to_string());
+        let show_path = self.frame.show_path && path.is_some();
+        let filename_width = (title_space - px(132.)).min(px(match (show_path, title_first) {
+            (true, _) => f32::MAX,
+            (false, true) => 480.,
+            (false, false) => 166.,
+        }));
         #[cfg(not(target_os = "linux"))]
         let (left, right) = (self.traffic_lights(colors, w, cx), None::<AnyElement>);
         #[cfg(target_os = "linux")]
@@ -325,6 +370,65 @@ impl Pad {
             self.window_controls(linux::Side::Left, colors, w, cx),
             Some(self.window_controls(linux::Side::Right, colors, w, cx)),
         );
+        let menus = div()
+            .flex_1()
+            .min_w_0()
+            .h_full()
+            .when(!self.views.options.focus && !self.hides_menus(), |s| {
+                let menus = self.frame.menus.clone();
+                if w.is_a11y_active() {
+                    s.child(menus)
+                } else {
+                    s.child(menus.cached(StyleRefinement::default().size_full()))
+                }
+            })
+            .when(self.views.options.focus, |s| {
+                s.flex().items_center().justify_center().child(
+                    div()
+                        .id("exit-focus")
+                        .cursor_pointer()
+                        .text_color(rgb(muted))
+                        .px_3()
+                        .child(i18n::labels(self.settings.prefs.turkish)(
+                            "Exit Distraction Free Mode  ·  Esc",
+                        ))
+                        .on_click(cx.listener(|p, _, _, cx| p.toggle_focus_mode(cx))),
+                )
+            });
+        let title = div()
+            .flex()
+            .items_center()
+            .justify_end()
+            .flex_shrink_0()
+            .h_full()
+            .min_w(px(48.))
+            .when(title_first, |s| s.pl_1())
+            .pr_4()
+            .text_size(px(12.))
+            .text_color(rgb(muted))
+            .when_some(current.filter(|_| filename_width >= px(72.)), |s, tab| {
+                let name = tab.display_title(self.settings.prefs.first_line_title, cx);
+                let label = div().id("document-name").max_w(filename_width);
+                s.child(match path {
+                    // A press still reaches the row, which moves the window when dragged.
+                    Some(path) => label
+                        .role(Role::Button)
+                        .aria_label(path.clone())
+                        .cursor_pointer()
+                        .hover(move |s| s.text_color(rgb(colors.ink)))
+                        .on_click(cx.listener(|p, _, _, cx| {
+                            p.frame.show_path = !p.frame.show_path;
+                            cx.notify();
+                        }))
+                        // Keep the end of a long path, which has the name.
+                        .when(show_path, |s| s.truncate().text_ellipsis_start())
+                        .when(!show_path, |s| s.truncate())
+                        .child(if show_path { path } else { name }),
+                    None => label.truncate().child(name),
+                })
+                .child(div().px_2().opacity(0.6).child("—"))
+            })
+            .when(title_space >= px(108.), |s| s.child(PRODUCT.trim()));
         // Menu buttons and window buttons consume their presses. Only a press
         // beginning on the unused title area may turn into a native drag.
         div()
@@ -363,55 +467,13 @@ impl Pad {
                 }
             }))
             .child(left)
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .h_full()
-                    .when(!self.views.options.focus, |s| {
-                        let menus = self.frame.menus.clone();
-                        if w.is_a11y_active() {
-                            s.child(menus)
-                        } else {
-                            s.child(menus.cached(StyleRefinement::default().size_full()))
-                        }
-                    })
-                    .when(self.views.options.focus, |s| {
-                        s.flex().items_center().justify_center().child(
-                            div()
-                                .id("exit-focus")
-                                .cursor_pointer()
-                                .text_color(rgb(muted))
-                                .px_3()
-                                .child(i18n::labels(self.settings.prefs.turkish)(
-                                    "Exit Distraction Free Mode  ·  Esc",
-                                ))
-                                .on_click(cx.listener(|p, _, _, cx| p.toggle_focus_mode(cx))),
-                        )
-                    }),
-            )
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .justify_end()
-                    .flex_shrink_0()
-                    .h_full()
-                    .min_w(px(48.))
-                    .pr_4()
-                    .text_size(px(12.))
-                    .text_color(rgb(muted))
-                    .when_some(current.filter(|_| filename_width >= px(72.)), |s, tab| {
-                        s.child(
-                            div()
-                                .max_w(filename_width)
-                                .truncate()
-                                .child(tab.display_title(self.settings.prefs.first_line_title, cx)),
-                        )
-                        .child(div().px_2().opacity(0.6).child("—"))
-                    })
-                    .when(title_space >= px(108.), |s| s.child(PRODUCT.trim())),
-            )
+            .map(|s| {
+                if title_first {
+                    s.child(title).child(menus)
+                } else {
+                    s.child(menus).child(title)
+                }
+            })
             .children(right)
     }
 }

@@ -422,6 +422,7 @@ Show Backups in Finder	Yedekleri Finder'da göster
 Show close button	Kapat düğmesini göster
 Show extension column	Uzantı sütununu göster
 Show indent guides	Girinti kılavuzlarını göster
+Show Menus in Window	Menüleri Pencerede Göster
 Show path column	Yol sütununu göster
 Show spaces and tabs	Boşluk ve sekmeleri göster
 Show status bar	Durum çubuğunu göster
@@ -1262,3 +1263,4 @@ Folder unavailable	Klasöre erişilemiyor
 Preferences reset	Tercihler sıfırlandı
 Choose	Seç
 Unmapped or merged	Eşleşmeyen veya birleştirilen
+Menu	Menü

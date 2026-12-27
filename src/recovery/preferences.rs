@@ -75,6 +75,8 @@ pub struct Preferences {
     pub match_tags: bool,
     pub tag_attributes: bool,
     pub toolbar: bool,
+    /// Only macOS can hide them, because its menu bar has the same menus.
+    pub window_menus: bool,
     pub backup_on_save: bool,
     pub simple_backup: bool,
     pub large_limit_mib: u16,
@@ -161,6 +163,7 @@ impl Default for Preferences {
             match_tags: true,
             tag_attributes: false,
             toolbar: true,
+            window_menus: true,
             backup_on_save: false,
             simple_backup: false,
             large_limit_mib: 0,

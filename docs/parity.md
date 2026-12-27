@@ -137,7 +137,7 @@ The first 24 categories follow the [Notepad++ 8.9.9.1 preference list](https://g
 
 | Reference category | macOS controls and differences |
 | --- | --- |
-| General | Interface language, status bar and document list. Dialog fonts follow the app. |
+| General | Interface language, menus in the window, status bar and document list. Dialog fonts follow the app. |
 | Toolbar | Show or hide the toolbar and select icon size. Icons use the app theme. |
 | Tab Bar | Layout, size, close behavior and tab preview. The switcher and preview settings also appear in MISC. |
 | Editing 1 | Caret, single-caret virtual space, indicator, wrapping and scrolling. GPUI handles rendering. |

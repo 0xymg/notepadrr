@@ -402,7 +402,7 @@ Press **⌘G** in the read-only viewer or click the page indicator. **Page** cou
 
 ### Window and document controls in 0.9.1
 
-The app draws the macOS window controls in the menu row. Drag the empty title area to move the window. Green toggles full screen, and Option-clicking it zooms the window. The grouped toolbar and document tabs each have their own row. Use View → Toggle Toolbar to recover space.
+The app draws the macOS window controls in the menu row. Drag the empty title area to move the window. Green toggles full screen, and Option-clicking it zooms the window. The grouped toolbar and document tabs each have their own row. Use View → Toggle Toolbar to recover space. On a Mac, View → Show Menus in Window removes the menus from this row and the document name moves to the left. Click the name to see the full path of the file and click again to return to the name. The macOS menu bar keeps every menu.
 
 Window lists the open tabs and provides navigation, movement and sorting commands. Use Window → Windows… (⇧⌘L) for the document list. Click a column to preview the order, click again to reverse it and choose Sort Tabs to apply it. Pinned tabs stay on the left in both sort directions. Each group sorts independently. The active document stays selected in the editor. Size is measured in bytes of editor text or the total file size for paged files. Modified shows the disk timestamp at the last load or save in UTC.
 
@@ -459,6 +459,7 @@ In HTML and XML, move the caret into a tag to see the matching tag. Enable **Hig
 | Setting | Options | Default |
 |---|---|---|
 | Theme | System, Light, Dark | System |
+| Menu (macOS) | Show or hide the menus in the window. The macOS menu bar always has them | Show |
 | Toolbar | Hide, small icons or large icons | Small icons |
 | Tab Bar | Single row, multiple rows or vertical tabs on the left. Hide the strip, hide a single tab, lock dragging, close on double-click, compact height, active tab stripe, close buttons | Single row with stripe and close buttons |
 | Tab Bar → Document Switcher | Control-Tab popup, recent or tab order, preview on hover | Popup in recent order and previews enabled |

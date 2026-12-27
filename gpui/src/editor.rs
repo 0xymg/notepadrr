@@ -134,6 +134,7 @@ actions!(
         ShowStyles,
         ShowShortcuts,
         ToggleToolbar,
+        ToggleWindowMenus,
         ToggleWhitespace,
         ToggleNumbers,
         ZoomIn,
@@ -681,6 +682,9 @@ fn document_menus(
             MenuItem::action("Document Map", ToggleMap).checked(checks.map),
             MenuItem::action("Document List", ToggleDocuments).checked(checks.documents),
             MenuItem::action("Function List", ShowFunctionList).checked(checks.outline),
+            #[cfg(target_os = "macos")]
+            MenuItem::action("Show Menus in Window", ToggleWindowMenus)
+                .checked(checks.symbols.window_menus),
             MenuItem::action("Toggle Toolbar", ToggleToolbar),
             MenuItem::action("Toggle Line Numbers", ToggleNumbers),
             symbols::menu(checks.symbols),
@@ -1900,6 +1904,11 @@ impl Render for Pad {
             .on_action(cx.listener(|p, _: &ToggleToolbar, w, cx| {
                 p.change_settings(Change::Toolbar(!p.settings.prefs.toolbar), w, cx)
             }))
+            .when(cfg!(target_os = "macos"), |s| {
+                s.on_action(cx.listener(|p, _: &ToggleWindowMenus, w, cx| {
+                    p.change_settings(Change::WindowMenus(!p.settings.prefs.window_menus), w, cx)
+                }))
+            })
             .on_action(cx.listener(|p, _: &ToggleNumbers, w, cx| {
                 p.change_settings(Change::Numbers(!p.settings.prefs.numbers), w, cx)
             }))

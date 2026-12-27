@@ -212,6 +212,7 @@ pub(super) enum Change {
     AutoPairs(u8),
     CustomPairs([[char; 2]; 3]),
     AutoReload(bool),
+    WindowMenus(bool),
     ReloadTail(bool),
     Minimum(u8),
     ListExt(bool),
@@ -287,6 +288,7 @@ impl Change {
             Self::MatchTags(v) => prefs.match_tags = v,
             Self::TagAttributes(v) => prefs.tag_attributes = v,
             Self::Toolbar(v) => prefs.toolbar = v,
+            Self::WindowMenus(v) => prefs.window_menus = v,
             Self::Limit(mib) => {
                 prefs.disabled_limit_mib = (mib == 0).then(|| prefs.limit_field_mib());
                 prefs.large_limit_mib = mib;
@@ -445,6 +447,7 @@ impl Pad {
             || old.whitespace != prefs.whitespace
             || old.symbols != prefs.symbols
             || old.indent_guides != prefs.indent_guides
+            || old.window_menus != prefs.window_menus
         {
             self.frame.dirty = true;
         }
@@ -1090,6 +1093,8 @@ impl Pad {
                     .child(option("Türkçe",prefs.turkish,Change::Turkish(true)))
                     .when(i18n::available(),|s|s.child(option("Custom",prefs.custom_ui,Change::CustomUi)))
                     .child(button("Import language TSV…").on_click(cx.listener(|p,_,w,cx|p.import_ui_pack(w,cx))))))
+                .when(cfg!(target_os = "macos"), |s| s.child(group("Menu").child(
+                    check("Show Menus in Window",prefs.window_menus,Change::WindowMenus(!prefs.window_menus)))))
                 .child(group("Status Bar").child(check("Show status bar",prefs.status_bar,Change::Status(!prefs.status_bar))))
                 .child(group("Document List")
                     .child(check("Show extension column",prefs.list_ext,Change::ListExt(!prefs.list_ext)))
@@ -1647,6 +1652,19 @@ mod tests {
         assert_eq!(small.size, size(px(416.), px(296.)));
         assert_eq!(small.origin, point(px(24.), px(24.)));
     }
+    #[test]
+    fn window_menus_stay_until_hidden_and_return_on_reset() {
+        // Settings saved before this option existed.
+        let mut prefs: Preferences = serde_json::from_str(r#"{"toolbar":false}"#).unwrap();
+        assert!(prefs.window_menus);
+        Change::WindowMenus(false).apply(&mut prefs);
+        let mut reopened: Preferences =
+            serde_json::from_slice(&serde_json::to_vec(&prefs).unwrap()).unwrap();
+        assert!(!reopened.window_menus);
+        Change::Reset.apply(&mut reopened);
+        assert!(reopened.window_menus);
+    }
+
     #[test]
     fn disabled_limit_survives_relaunch_until_reset() {
         let mut prefs: Preferences = serde_json::from_str(r#"{"large_limit_mib":32}"#).unwrap();
