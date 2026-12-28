@@ -2,16 +2,25 @@
 #import <CoreText/CoreText.h>
 #import <PDFKit/PDFKit.h>
 
+// The editor translates labels. Without it, as in the tests, they stay in English.
+static const char *(*nrrLookup)(const char *);
+void nrr_translate_with(const char *(*lookup)(const char *)) { nrrLookup = lookup; }
+static NSString *translated(NSString *label) {
+    const char *text = nrrLookup ? nrrLookup(label.UTF8String) : NULL;
+    return text ? @(text) : label;
+}
+
 static NSAlert *renamePrompt(const char *title) {
     NSAlert *alert = [NSAlert new];
-    alert.messageText = @"Rename File";
-    alert.informativeText = @"The file stays in its current folder. Unsaved edits stay in this tab.";
+    alert.messageText = translated(@"Rename File");
+    alert.informativeText = translated(@"The file stays in its current folder. Unsaved edits stay in this tab.");
     NSTextField *field = [[NSTextField alloc] initWithFrame:NSMakeRect(0, 0, 320, 24)];
     field.stringValue = [NSString stringWithUTF8String:title];
-    field.accessibilityLabel = @"New filename";
+    field.accessibilityLabel = translated(@"New filename");
     alert.accessoryView = field;
-    [alert addButtonWithTitle:@"Rename"];
-    [alert addButtonWithTitle:@"Cancel"];
+    [alert addButtonWithTitle:translated(@"Rename")];
+    // AppKit gives Escape only to a button called Cancel.
+    [alert addButtonWithTitle:translated(@"Cancel")].keyEquivalent = @"\e";
     alert.window.initialFirstResponder = field;
     return alert;
 }
@@ -395,14 +404,14 @@ void nrr_insert_date(int kind, void *context, void (*reply)(void *, const char *
     }
     NSString *key = @"NRRCustomDateFormat";
     NSAlert *prompt = [NSAlert new];
-    prompt.messageText = @"Insert Date and Time";
-    prompt.informativeText = @"Use a macOS date pattern such as yyyy-MM-dd HH:mm:ss. Put literal words in single quotes.";
+    prompt.messageText = translated(@"Insert Date and Time");
+    prompt.informativeText = translated(@"Use a date pattern such as yyyy-MM-dd HH:mm:ss. Put literal words in single quotes.");
     NSTextField *field = [[NSTextField alloc] initWithFrame:NSMakeRect(0, 0, 320, 24)];
-    field.accessibilityLabel = @"Date and time format";
+    field.accessibilityLabel = translated(@"Date and time format");
     field.stringValue = [NSUserDefaults.standardUserDefaults stringForKey:key] ?: @"yyyy-MM-dd HH:mm:ss";
     prompt.accessoryView = field;
-    [prompt addButtonWithTitle:@"Insert"];
-    [prompt addButtonWithTitle:@"Cancel"];
+    [prompt addButtonWithTitle:translated(@"Insert")];
+    [prompt addButtonWithTitle:translated(@"Cancel")].keyEquivalent = @"\e";
     prompt.window.initialFirstResponder = field;
     [prompt beginSheetModalForWindow:window completionHandler:^(NSModalResponse result) {
         NSString *stamp = nil;
@@ -430,10 +439,9 @@ static NSString *nrrBuild(void) {
     return [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleVersion"] ?: @"dev";
 }
 
-static NSDictionary<NSAboutPanelOptionKey, id> *aboutOptions(NSString *version, BOOL turkish) {
-    NSString *description = turkish
-        ? @"Notepad++ deneyimini Rust ile macOS’a taşıyan bağımsız bir proje."
-        : @"An independent project bringing the Notepad++ experience to macOS in Rust.";
+static NSDictionary<NSAboutPanelOptionKey, id> *aboutOptions(NSString *version) {
+    NSString *description =
+        translated(@"An independent project bringing the Notepad++ experience to macOS in Rust.");
     NSMutableAttributedString *credits = [[NSMutableAttributedString alloc] initWithString:
         [description stringByAppendingString:@"\n\nMIT · github.com/0xymg/notepadrr"]];
     [credits addAttribute:NSLinkAttributeName value:[NSURL URLWithString:@"https://github.com/0xymg/notepadrr"]
@@ -444,8 +452,8 @@ static NSDictionary<NSAboutPanelOptionKey, id> *aboutOptions(NSString *version, 
              NSAboutPanelOptionCredits: credits};
 }
 
-void nrr_show_about(const char *version, int turkish) {
-    [NSApp orderFrontStandardAboutPanelWithOptions:aboutOptions([NSString stringWithUTF8String:version], turkish)];
+void nrr_show_about(const char *version) {
+    [NSApp orderFrontStandardAboutPanelWithOptions:aboutOptions(@(version))];
 }
 
 // Only include application capabilities and system version. Never list user files.
@@ -454,7 +462,7 @@ static BOOL bundledExtension(NSString *name) {
     return url && [NSFileManager.defaultManager fileExistsAtPath:url.path];
 }
 
-static NSString *diagnosticReport(NSString *version, NSUInteger modes, NSUInteger encodings, BOOL syntax, BOOL turkish) {
+static NSString *diagnosticReport(NSString *version, NSUInteger modes, NSUInteger encodings, BOOL syntax, NSString *language) {
     NSOperatingSystemVersion os = NSProcessInfo.processInfo.operatingSystemVersion;
 #if defined(__arm64__)
     NSString *architecture = @"arm64";
@@ -464,20 +472,20 @@ static NSString *diagnosticReport(NSString *version, NSUInteger modes, NSUIntege
     return [NSString stringWithFormat:
         @"NotepadRR %@ (build %@)\nmacOS %ld.%ld.%ld · %@\nUI: %@\nSyntax highlighting: %@\nLanguage modes: %lu\nEncodings: %lu\nFinder extension bundled: %@\nQuick Look extension bundled: %@",
         version, nrrBuild(), (long)os.majorVersion, (long)os.minorVersion, (long)os.patchVersion,
-        architecture, turkish ? @"tr" : @"en", syntax ? @"on" : @"off", (unsigned long)modes, (unsigned long)encodings,
+        architecture, language, syntax ? @"on" : @"off", (unsigned long)modes, (unsigned long)encodings,
         bundledExtension(@"NotepadRR.appex") ? @"yes" : @"no",
         bundledExtension(@"NotepadRRPreview.appex") ? @"yes" : @"no"];
 }
 
-void nrr_show_debug(const char *version, size_t modes, size_t encodings, int syntax, int turkish) {
+void nrr_show_debug(const char *version, size_t modes, size_t encodings, int syntax, const char *language) {
     NSWindow *owner = NSApp.keyWindow;
     if (!owner || owner.attachedSheet) return;
-    NSString *report = diagnosticReport([NSString stringWithUTF8String:version], modes, encodings, syntax, turkish);
+    NSString *report = diagnosticReport([NSString stringWithUTF8String:version], modes, encodings, syntax, @(language));
     NSAlert *alert = [NSAlert new];
-    alert.messageText = turkish ? @"Hata Ayıklama Bilgileri" : @"Debug Info";
+    alert.messageText = translated(@"Debug Info");
     alert.informativeText = report;
-    [alert addButtonWithTitle:turkish ? @"Tamam" : @"OK"];
-    [alert addButtonWithTitle:turkish ? @"Panoya Kopyala" : @"Copy to Clipboard"];
+    [alert addButtonWithTitle:translated(@"OK")];
+    [alert addButtonWithTitle:translated(@"Copy to Clipboard")];
     [alert beginSheetModalForWindow:owner completionHandler:^(NSModalResponse result) {
         if (result != NSAlertSecondButtonReturn) return;
         NSPasteboard *board = NSPasteboard.generalPasteboard;

@@ -368,24 +368,19 @@ pub fn register(cx: &mut App) {
     cx.bind_keys(keys);
     #[cfg(target_os = "linux")]
     linux::register(cx);
+    #[cfg(not(target_os = "linux"))]
+    i18n::connect_native();
 }
 
-fn native_menus(items: Vec<Menu>, turkish: bool, cx: &mut App) {
-    let tr = i18n::labels(turkish);
+fn native_menus(items: Vec<Menu>, cx: &mut App) {
+    let tr = i18n::labels();
     let app_menu = Menu::new(PRODUCT.trim()).items([
         MenuItem::action(tr("About NotepadRR"), AboutNotepad),
         MenuItem::Separator,
         MenuItem::action(tr("Check for Updates…"), CheckUpdates),
         MenuItem::action(tr("Settings…"), ShowSettings),
         MenuItem::Separator,
-        MenuItem::action(
-            if turkish {
-                format!("{} uygulamasından çık", PRODUCT.trim())
-            } else {
-                format!("Quit {}", PRODUCT.trim())
-            },
-            Quit,
-        ),
+        MenuItem::action(i18n::fill("Quit {}", &[PRODUCT.trim()]), Quit),
     ]);
     native_menu::install(std::iter::once(app_menu).chain(items).collect(), cx);
 }
@@ -1538,7 +1533,7 @@ impl Pad {
                 match result {
                     Some(Ok(SaveResult::Copy(path))) => {
                         p.remember_directory(&path, cx);
-                        p.status = format!("Copy saved to {}", path.display());
+                        p.status = i18n::fill("Copy saved to {}", &[&path.display().to_string()]);
                     }
                     Some(Ok(SaveResult::Document(source))) => {
                         let contents = buffer.read(cx).nrr_content_state();
@@ -1578,7 +1573,7 @@ impl Pad {
                         }
                     }
                     Some(Err(e)) => {
-                        let message = format!("Could not save {}", tab.title);
+                        let message = i18n::fill("Could not save {}", &[&tab.title]);
                         let _reply =
                             w.prompt(PromptLevel::Warning, &message, Some(&e), &["OK"], cx);
                     }
@@ -1633,16 +1628,15 @@ impl Pad {
         }
         let id = t.editor.clone();
         let revision = t.revision;
-        let turkish = self.settings.prefs.turkish;
-        let tr = i18n::labels(turkish);
+        let tr = i18n::labels();
         let dialog = w.prompt(
             PromptLevel::Warning,
             tr("Save changes before closing?"),
             Some(&t.title),
             &[
-                i18n::answer("Save", turkish),
-                i18n::answer("Cancel", turkish),
-                i18n::answer("Discard", turkish),
+                i18n::answer("Save"),
+                i18n::answer("Cancel"),
+                i18n::answer("Discard"),
             ],
             cx,
         );
@@ -1684,18 +1678,14 @@ impl Pad {
         let Some(snapshot) = self.quit_snapshot(cx) else {
             return false;
         };
-        let turkish = self.settings.prefs.turkish;
-        let tr = i18n::labels(turkish);
+        let tr = i18n::labels();
         let dialog = w.prompt(
             PromptLevel::Warning,
             tr("Discard unsaved changes and quit?"),
             Some(tr(
                 "Recovery is off or unavailable. Save your changes before quitting.",
             )),
-            &[
-                i18n::answer("Cancel", turkish),
-                i18n::answer("Discard and Quit", turkish),
-            ],
+            &[i18n::answer("Cancel"), i18n::answer("Discard and Quit")],
             cx,
         );
         cx.spawn(async move |view, cx| {
@@ -1704,7 +1694,7 @@ impl Pad {
                     if snapshot.permits(pad.quit_snapshot(cx)) {
                         return true;
                     }
-                    let tr = i18n::labels(pad.settings.prefs.turkish);
+                    let tr = i18n::labels();
                     pad.status =
                         tr("Quit cancelled. Review changes in all windows and try again.").into();
                     cx.notify();
@@ -2297,7 +2287,7 @@ impl Render for Pad {
             .children(self.monitor_bar(colors, cx))
             .children(page.filter(|_| !current.following()).map(|page| {
                 let file = current.file.as_ref().expect("page has a source");
-                let tr = i18n::labels(self.settings.prefs.turkish);
+                let tr = i18n::labels();
                 let previous = file.can_go_back();
                 let next = file.can_go_forward();
                 div()

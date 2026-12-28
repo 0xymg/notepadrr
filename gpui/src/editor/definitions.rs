@@ -266,9 +266,9 @@ impl Pad {
         let confirm = (kind == Import::Reset).then(|| {
             w.prompt(
                 PromptLevel::Warning,
-                prompt,
+                i18n::labels()(prompt),
                 Some(&id),
-                &["Remove", "Cancel"],
+                &[i18n::answer("Remove"), i18n::answer("Cancel")],
                 cx,
             )
         });

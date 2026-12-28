@@ -791,16 +791,12 @@ impl Pad {
                 "This removes the current and previous checkpoints. Open documents stay in the editor.",
             )
         };
-        let turkish = self.settings.prefs.turkish;
-        let tr = i18n::labels(turkish);
+        let tr = i18n::labels();
         let prompt = w.prompt(
             PromptLevel::Warning,
             tr(question),
             Some(tr(detail)),
-            &[
-                i18n::answer("Cancel", turkish),
-                i18n::answer("Continue", turkish),
-            ],
+            &[i18n::answer("Cancel"), i18n::answer("Continue")],
             cx,
         );
         cx.spawn(async move |view, cx| {
@@ -900,16 +896,15 @@ impl Pad {
                 return;
             }
         };
-        let turkish = self.settings.prefs.turkish;
-        let tr = i18n::labels(turkish);
+        let tr = i18n::labels();
         let warn = self.tabs.iter().any(|t| t.file.is_none() || t.dirty()).then(|| {
             w.prompt(
                 PromptLevel::Warning,
                 tr("Save references to files on disk?"),
                 Some(tr("This session excludes untitled tabs and unsaved edits. Your open documents stay unchanged.")),
                 &[
-                    i18n::answer("Cancel", turkish),
-                    i18n::answer("Save Session", turkish),
+                    i18n::answer("Cancel"),
+                    i18n::answer("Save Session"),
                 ],
                 cx,
             )
@@ -958,8 +953,7 @@ impl Pad {
     }
 
     pub(super) fn pick_session(&mut self, relink: bool, w: &mut Window, cx: &mut Context<Self>) {
-        let turkish = self.settings.prefs.turkish;
-        let tr = i18n::labels(turkish);
+        let tr = i18n::labels();
         let prompt = cx.prompt_for_paths(PathPromptOptions {
             files: true,
             directories: false,
@@ -1008,9 +1002,9 @@ impl Pad {
                             tr("Choose a new location for this folder"),
                             Some(&caption),
                             &[
-                                i18n::answer("Cancel", turkish),
-                                i18n::answer("Choose Folder…", turkish),
-                                i18n::answer("Skip this folder", turkish),
+                                i18n::answer("Cancel"),
+                                i18n::answer("Choose Folder…"),
+                                i18n::answer("Skip this folder"),
                             ],
                             cx,
                         )

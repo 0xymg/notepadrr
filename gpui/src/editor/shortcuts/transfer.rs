@@ -54,7 +54,7 @@ impl Pad {
                 files: true,
                 directories: false,
                 multiple: false,
-                prompt: Some("Choose shortcuts.xml".into()),
+                prompt: Some(i18n::labels()("Choose shortcuts.xml").into()),
             })
         });
         cx.spawn_in(w,async move |view,cx|{
@@ -81,21 +81,21 @@ impl Pad {
                 Err(error)=>{
                     let _=view.update_in(cx,|p,w,cx|{
                         p.status=error.clone();
-                        drop(w.prompt(PromptLevel::Warning,"Cannot use shortcuts.xml",Some(&error),&["OK"],cx));
+                        drop(w.prompt(PromptLevel::Warning,i18n::labels()("Cannot use shortcuts.xml"),Some(&error),&[i18n::answer("OK")],cx));
                         cx.notify();
                     });
                     return;
                 }
             };
             let apply=mode==Transfer::Import && before!=next;
-            let title=match mode{Transfer::Validate=>"Validate shortcuts.xml",Transfer::Import=>"Review shortcuts.xml",Transfer::Export=>"Export shortcuts.xml"};
+            let title=i18n::labels()(match mode{Transfer::Validate=>"Validate shortcuts.xml",Transfer::Import=>"Review shortcuts.xml",Transfer::Export=>"Export shortcuts.xml"});
             let details=notes.join("\n").chars().collect::<Vec<_>>();
             let pages=details.chunks(700);
             let total=pages.len();
             for (i,page) in pages.enumerate(){
                 let detail=page.iter().collect::<String>();
                 let button=if i+1<total{"Next"}else if apply{"Import"}else if xml.is_some(){"Choose File…"}else{"Done"};
-                let Ok(prompt)=view.update_in(cx,|_,w,cx|w.prompt(PromptLevel::Info,&format!("{title} · {} / {total}",i+1),Some(&detail),&["Cancel",button],cx)) else{return};
+                let Ok(prompt)=view.update_in(cx,|_,w,cx|w.prompt(PromptLevel::Info,&format!("{title} · {} / {total}",i+1),Some(&detail),&[i18n::answer("Cancel"),i18n::answer(button)],cx)) else{return};
                 if !matches!(prompt.await,Ok(1)){return}
             }
             if let Some(xml)=xml{

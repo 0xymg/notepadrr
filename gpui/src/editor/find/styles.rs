@@ -321,7 +321,7 @@ impl Pad {
                         Ok(ranges) => {
                             let count = ranges.len();
                             match tab.highlights.apply(style, ranges, false, cx) {
-                                Ok(()) => format!("Matches styled: {count}"),
+                                Ok(()) => i18n::fill("Matches styled: {}", &[&count.to_string()]),
                                 Err(message) => message.into(),
                             }
                         }

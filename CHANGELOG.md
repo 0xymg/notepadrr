@@ -2,6 +2,12 @@
 
 [Download NotepadRR](https://github.com/0xymg/notepadrr/releases) · [Roadmap](ROADMAP.md)
 
+## Unreleased
+
+- The interface speaks German, Spanish, French, Italian, Polish, Brazilian Portuguese, Russian, Simplified Chinese, Japanese and Korean besides English and Turkish. Choose one in **Preferences → General → Interface language**, or **System** to follow the computer. New installations start with **System**, and an update keeps the language you had. No speaker has reviewed the ten new languages yet, so please [report](https://github.com/0xymg/notepadrr/issues/21) wrong texts.
+- About 200 more dialogs and messages follow the interface language, among them Rename, Date and Time, About and Debug Info on a Mac.
+- Escape cancels a prompt in every interface language. Before, it only worked in English.
+
 ## 1.0.2
 
 - The Debian and RPM packages add the NotepadRR package repository when you install them. After you download and install one, new versions come with the updates of your system. If you remove or switch off the repository, it stays that way.

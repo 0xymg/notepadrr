@@ -244,7 +244,7 @@ impl Pad {
                         .get(c as usize)
                         .copied()
                 });
-                let tr = i18n::labels(prefs.turkish);
+                let tr = i18n::labels();
                 let title = tab.display_title(prefs.first_line_title, cx);
                 let id = tab.editor.entity_id();
                 let layout = self.settings.extra.tabs.clone();
@@ -463,7 +463,7 @@ impl Pad {
                     })),
             );
         let control = |id: &'static str, path: &'static str| {
-            let title = i18n::labels(prefs.turkish)(id);
+            let title = i18n::labels()(id);
             div()
                 .id(id)
                 .role(Role::Button)
@@ -581,7 +581,7 @@ impl Pad {
         let page = tab.file.as_ref().and_then(Source::page);
         let locked = tab.read_only || tab.file.as_ref().is_some_and(Source::read_only_page);
         let prefs = self.settings.prefs;
-        let tr = i18n::labels(prefs.turkish);
+        let tr = i18n::labels();
         let message = if tab.reading {
             tr("Reading file…")
         } else if tab.saving {
@@ -595,14 +595,14 @@ impl Pad {
         } else {
             self.recovery.label()
         };
-        let message = i18n::message(message, prefs.turkish).to_owned();
+        let message = i18n::message(message).to_owned();
         let selected = state.selected_range();
         // What is left of the window after a message and wider labels.
         let width = viewport(w).width
             - px(if message.is_empty() { 0. } else { 130. })
             - px(if locked { 80. } else { 0. })
             - px(if selected.is_empty() { 0. } else { 84. })
-            - px(if prefs.turkish { 40. } else { 0. })
+            - px(if i18n::wide() { 40. } else { 0. })
             - px(if page.is_some() { 52. } else { 0. });
         let (row, column, first) = match (page, self.page_status.first) {
             (None, _) => ("Ln", "Col", 1),
@@ -771,7 +771,7 @@ impl Pad {
                 .when(width >= px(240.), |s| {
                     s.child(syntax::language_button(
                         tab,
-                        syntax::label(&state.language_name(), prefs.turkish),
+                        syntax::label(&state.language_name()),
                         width < px(760.),
                         cx,
                     ))

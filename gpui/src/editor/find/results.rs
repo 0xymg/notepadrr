@@ -373,14 +373,14 @@ impl Pad {
         if let Some(i) = self.results.adjacent(back) {
             self.jump(i, w, cx);
         } else {
-            self.status = i18n::labels(self.settings.prefs.turkish)("No search results").into();
+            self.status = i18n::labels()("No search results").into();
             cx.notify();
         }
     }
 
     fn result_row(&self, i: usize, c: Colors, cx: &Context<Self>) -> AnyElement {
         let r = &self.results;
-        let line = i18n::labels(self.settings.prefs.turkish)("Line");
+        let line = i18n::labels()("Line");
         let Some(&entry) = r.view.get(i) else {
             return div().into_any_element();
         };
@@ -408,21 +408,23 @@ impl Pad {
             .hover(move |d| d.bg(rgb(c.line)));
         let (label, folded, indent) = match entry {
             Entry::Search => {
-                let summary = if self.settings.prefs.turkish {
+                let summary = if i18n::language() == i18n::Language::English {
+                    r.summary.clone()
+                } else {
+                    let tr = i18n::labels();
+                    let needle = r.needle.chars().take(160).collect::<String>();
+                    let counts = [r.rows.len().to_string(), r.groups.len().to_string()];
                     let limit = if r.limited {
-                        " · sınıra ulaşıldı"
+                        format!(" · {}", tr("limit reached"))
                     } else {
-                        ""
+                        String::new()
                     };
                     format!(
-                        "Ara “{}”  ({} dosyada {} eşleşme{limit}{})",
-                        r.needle.chars().take(160).collect::<String>(),
-                        r.groups.len(),
-                        r.rows.len(),
+                        "{}  ({}{limit}{})",
+                        i18n::fill("Search “{}”", &[&needle]),
+                        i18n::fill("{0} hits in {1} files", &[&counts[0], &counts[1]]),
                         r.scan_summary
                     )
-                } else {
-                    r.summary.clone()
                 };
                 (summary, r.folded, 5.)
             }
@@ -516,7 +518,7 @@ impl Pad {
         if !results.visible {
             return None;
         }
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let target = cx.weak_entity();
         let action = |id: &'static str, label: &'static str| {
             div()

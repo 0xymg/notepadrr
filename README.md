@@ -183,7 +183,7 @@ See the guide for [the differences from the Mac](docs/guide.md#linux) and for [b
 
 Start with a [good first issue](https://github.com/0xymg/notepadrr/labels/good%20first%20issue), [report a bug](https://github.com/0xymg/notepadrr/issues/new?template=report.md), or check the [roadmap](ROADMAP.md).
 
-Want to translate the editor? Pick a [European](https://github.com/0xymg/notepadrr/issues/21) or [Asian](https://github.com/0xymg/notepadrr/issues/22) language and translate the [12 sample labels](docs/examples/de.tsv). You can test them in **Preferences → General → Interface language → Import language TSV…** without compiling Rust.
+The interface comes in 12 languages, and ten of them still need a review by someone who speaks them. Correct a file in [`locales`](locales), or add a [European](https://github.com/0xymg/notepadrr/issues/21) or [Asian](https://github.com/0xymg/notepadrr/issues/22) language. You can test it in **Preferences → General → Interface language → Import language TSV…** without compiling Rust.
 
 ## License and credits
 

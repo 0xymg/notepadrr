@@ -102,7 +102,8 @@ impl Pad {
             return;
         }
         let mut detail = format!(
-            "{changes} in {files}. {protected} skipped{summary}. Changes on disk cannot be undone in the editor.\n"
+            "{changes} in {files}. {protected} skipped{summary}. {}\n",
+            i18n::labels()("Changes on disk cannot be undone in the editor.")
         );
         for path in plan.paths().take(6) {
             detail.push_str(&format!("\n{}", path.display()));
@@ -112,9 +113,9 @@ impl Pad {
         }
         let prompt = w.prompt(
             PromptLevel::Warning,
-            "Replace and save files on disk?",
+            i18n::labels()("Replace and save files on disk?"),
             Some(&detail),
-            &["Cancel", "Replace"],
+            &[i18n::answer("Cancel"), i18n::answer("Replace")],
             cx,
         );
         cx.spawn_in(w, async move |view, cx| {
@@ -184,13 +185,14 @@ impl Pad {
         let documents = quantity(n, "document");
         let excluded = quantity(skipped, "read-only or multiple-selection tab");
         let detail = format!(
-            "{changes} in {documents}. {excluded} skipped. Use Undo in each tab to revert. Files will stay unsaved."
+            "{changes} in {documents}. {excluded} skipped. {}",
+            i18n::labels()("Use Undo in each tab to revert. Files will stay unsaved.")
         );
         let prompt = w.prompt(
             PromptLevel::Warning,
-            "Replace in opened documents?",
+            i18n::labels()("Replace in opened documents?"),
             Some(&detail),
-            &["Cancel", "Replace"],
+            &[i18n::answer("Cancel"), i18n::answer("Replace")],
             cx,
         );
         cx.spawn_in(w, async move |view, cx| {

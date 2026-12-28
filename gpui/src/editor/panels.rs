@@ -200,11 +200,8 @@ impl Pad {
         self.panels.open = if self.panels.characters_visible() {
             None
         } else {
-            let input = cx.new(|cx| {
-                InputState::new(w, cx).placeholder(i18n::labels(self.settings.prefs.turkish)(
-                    "U+1F980 or 129408",
-                ))
-            });
+            let input = cx
+                .new(|cx| InputState::new(w, cx).placeholder(i18n::labels()("U+1F980 or 129408")));
             let _input_subscription =
                 cx.subscribe_in(&input, w, |pad, _, event: &InputEvent, w, cx| {
                     if matches!(event, InputEvent::PressEnter { .. }) {
@@ -265,7 +262,7 @@ impl Pad {
         w: &Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let open = self.panels.open.as_ref()?;
         if self.panes.comparing() {
             return None;
@@ -345,7 +342,7 @@ impl Pad {
         editable: bool,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let entries = cx
             .try_global::<ClipboardHistory>()
             .map(|h| h.entries.clone())
@@ -404,7 +401,7 @@ impl Pad {
         editable: bool,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let column = |label, width| div().w(px(width)).flex_shrink_0().px_1().child(label);
         let rows = uniform_list(
             "character-entries",
@@ -453,8 +450,8 @@ impl Pad {
                     .py_1()
                     .bg(rgb(colors.soft))
                     .text_color(rgb(colors.muted))
-                    .child(column("Dec", 30.))
-                    .child(column("Hex", 30.))
+                    .child(column(tr("Dec"), 30.))
+                    .child(column(tr("Hex"), 30.))
                     .child(column(tr("Char"), 40.))
                     .child(column("HTML", 58.)),
             )

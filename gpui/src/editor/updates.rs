@@ -276,29 +276,23 @@ impl Pad {
             bg,
             ..
         } = colors;
-        let turkish = self.settings.prefs.turkish;
-        let tr = i18n::labels(turkish);
+        let tr = i18n::labels();
         let message = match &self.updates {
             State::Idle | State::Checking { manual: false } => return None,
             State::Checking { manual: true } => {
                 format!("{}   ·   {CURRENT}", tr("Checking for updates…"))
             }
-            State::Notice(ResultKind::Available(tag)) if turkish => format!(
-                "NotepadRR {} çıktı. Yüklü sürüm {CURRENT}.",
-                tag.trim_start_matches('v')
+            State::Notice(ResultKind::Available(tag)) => i18n::fill(
+                "NotepadRR {0} is available. You have {1}.",
+                &[tag.trim_start_matches('v'), CURRENT],
             ),
-            State::Notice(ResultKind::Available(tag)) => format!(
-                "NotepadRR {} is available. You have {CURRENT}.",
-                tag.trim_start_matches('v')
+            State::Notice(ResultKind::Current) => {
+                i18n::fill("NotepadRR {} is up to date.", &[CURRENT])
+            }
+            State::Notice(ResultKind::Unpublished) => i18n::fill(
+                "No public release found on GitHub. You have {}.",
+                &[CURRENT],
             ),
-            State::Notice(ResultKind::Current) if turkish => format!("NotepadRR {CURRENT} güncel."),
-            State::Notice(ResultKind::Unpublished) if turkish => {
-                format!("GitHub’da yayımlanmış sürüm bulunamadı. Yüklü sürüm {CURRENT}.")
-            }
-            State::Notice(ResultKind::Current) => format!("NotepadRR {CURRENT} is up to date."),
-            State::Notice(ResultKind::Unpublished) => {
-                format!("No public release found on GitHub. You have {CURRENT}.")
-            }
             State::Notice(ResultKind::NoMatch) => {
                 tr("No compatible release was found for this version.").to_owned()
             }

@@ -470,7 +470,7 @@ impl Pad {
                 false,
                 cx,
             );
-            self.status = format!("Bookmark on line {}", row + 1);
+            self.status = i18n::fill("Bookmark on line {}", &[&(row + 1).to_string()]);
             self.schedule(cx);
         } else {
             self.status = "No bookmarks in this tab".into();

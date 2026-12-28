@@ -273,9 +273,9 @@ impl Pad {
 
 impl Pad {
     pub(super) fn install_cli(&mut self, w: &mut Window, cx: &mut Context<Self>) {
-        let prompt=w.prompt(PromptLevel::Info,"Install the nrr command?",
-            Some("Create a link in ~/.local/bin to this copy of NotepadRR. Your shell settings and existing commands will stay unchanged."),
-            &["Cancel","Install"],cx);
+        let prompt=w.prompt(PromptLevel::Info,i18n::labels()("Install the nrr command?"),
+            Some(i18n::labels()("Create a link in ~/.local/bin to this copy of NotepadRR. Your shell settings and existing commands will stay unchanged.")),
+            &[i18n::answer("Cancel"), i18n::answer("Install")],cx);
         cx.spawn_in(w, async move |view, cx| {
             if let Ok(1) = prompt.await {
                 let result = cx.background_spawn(async { rspad::cli::install() }).await;

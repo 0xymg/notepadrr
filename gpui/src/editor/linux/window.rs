@@ -53,7 +53,7 @@ impl Pad {
         w: &Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let fullscreen = w.is_fullscreen();
         let large = fullscreen || w.is_maximized();
         let buttons: Vec<_> = buttons(side, w, cx).collect();

@@ -42,9 +42,7 @@ impl Pad {
             .text_color(rgb(colors.muted))
             .text_size(px(13.))
             .when(self.recovery.slow(), |s| {
-                s.child(i18n::labels(self.settings.prefs.turkish)(
-                    "Restoring session…",
-                ))
+                s.child(i18n::labels()("Restoring session…"))
             })
     }
 
@@ -57,7 +55,7 @@ impl Pad {
         let Colors {
             line, soft, muted, ..
         } = colors;
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let action = |name: &'static str, icon: IconName, shortcut: &'static str| {
             div()
                 .id(name)
@@ -152,9 +150,7 @@ impl Pad {
                                 div()
                                     .id("welcome-history")
                                     .role(Role::Button)
-                                    .aria_label(i18n::labels(self.settings.prefs.turkish)(
-                                        "Show all recent files",
-                                    ))
+                                    .aria_label(i18n::labels()("Show all recent files"))
                                     .text_size(px(12.))
                                     .text_color(rgb(muted))
                                     .cursor_pointer()
@@ -231,7 +227,7 @@ impl Pad {
                     .text_center()
                     .text_color(rgb(muted))
                     .text_size(px(13.))
-                    .child(i18n::message(message, self.settings.prefs.turkish)),
+                    .child(i18n::message(message)),
             );
         }
         div()

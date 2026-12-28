@@ -801,7 +801,7 @@ impl Pad {
         self.library.close();
         if self.tape.recording() {
             self.stop_recording();
-            self.status = format!("Recorded {} steps", self.tape.steps.len());
+            self.status = i18n::fill("Recorded {} steps", &[&self.tape.steps.len().to_string()]);
         } else {
             let Some(editor) = self.macro_editor(cx) else {
                 return;

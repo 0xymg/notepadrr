@@ -225,8 +225,7 @@ impl Pad {
                         .and_then(|f| f.path().parent())
                         .map(|p| p.display().to_string())
                         .unwrap_or_default(),
-                    kind: syntax::label(&state.language_name(), self.settings.prefs.turkish)
-                        .to_string(),
+                    kind: syntax::label(&state.language_name()).to_string(),
                     size: page.map_or_else(|| state.text().len() as u64, |p| p.size),
                     modified: t.file.as_ref().and_then(Source::modified_time),
                 }
@@ -394,16 +393,12 @@ impl Pad {
             return;
         }
         if self.settings.prefs.confirm_save_all {
-            let turkish = self.settings.prefs.turkish;
-            let tr = i18n::labels(turkish);
+            let tr = i18n::labels();
             let answer = w.prompt(
                 PromptLevel::Info,
                 tr("Save all modified documents?"),
                 Some(&format!("{} {}", batch.pending.len(), tr("documents"))),
-                &[
-                    i18n::answer("Save All", turkish),
-                    i18n::answer("Cancel", turkish),
-                ],
+                &[i18n::answer("Save All"), i18n::answer("Cancel")],
                 cx,
             );
             cx.spawn_in(w, async move |view, cx| {
@@ -472,7 +467,7 @@ impl Pad {
             muted,
             line,
         } = colors;
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let sort = manager.sort;
         let count = manager.selected.len();
         let single = manager.selected.first().copied().filter(|_| count == 1);

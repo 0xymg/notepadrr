@@ -5838,6 +5838,7 @@ dependencies = [
  "shlex",
  "similar",
  "syntect",
+ "sys-locale",
  "tree-sitter",
  "tree-sitter-json",
  "tree-sitter-rust",

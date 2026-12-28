@@ -12,7 +12,7 @@ use gpui_kit::component::{Theme, ThemeMode};
 use input::{Input, InputState};
 use rspad::recovery::preferences::desktop::{Directory, Engine, Item, Options};
 use rspad::recovery::preferences::{
-    Appearance, Indentation, Language, NewEncoding, NewEnding, Preferences, PrintField,
+    Appearance, Indentation, Interface, Language, NewEncoding, NewEnding, Preferences, PrintField,
     PrintSettings as PrintPrefs, TabLayout, Typeface,
 };
 
@@ -162,8 +162,7 @@ impl Settings {
 
 #[derive(Clone, Copy)]
 pub(super) enum Change {
-    Turkish(bool),
-    CustomUi,
+    Interface(Interface),
     Theme(Appearance),
     Font(Typeface),
     Zoom(i8),
@@ -247,14 +246,7 @@ pub(super) enum Change {
 impl Change {
     fn apply(self, prefs: &mut Preferences) {
         match self {
-            Self::Turkish(v) => {
-                prefs.turkish = v;
-                prefs.custom_ui = false
-            }
-            Self::CustomUi => {
-                prefs.turkish = false;
-                prefs.custom_ui = true
-            }
+            Self::Interface(v) => prefs.set_interface(v),
             Self::Theme(v) => prefs.appearance = v,
             Self::Font(v) => prefs.font = v,
             Self::Zoom(step) => prefs.zoom(step),
@@ -432,18 +424,14 @@ impl Pad {
 
     fn apply_settings(&mut self, prefs: Preferences, w: &mut Window, cx: &mut Context<Self>) {
         let old = std::mem::replace(&mut self.settings.prefs, prefs);
-        i18n::activate(prefs.custom_ui && !prefs.turkish);
-        // English and an imported translation share the same Turkish flag.
-        if old.custom_ui != prefs.custom_ui {
-            self.command_bar = None;
-        }
-        if (old.turkish != prefs.turkish || old.custom_ui != prefs.custom_ui || prefs.custom_ui)
+        i18n::activate(prefs.interface());
+        let spoken = old.interface() != prefs.interface();
+        if (spoken || prefs.custom_ui)
             && let Some(panel) = &self.find
         {
-            panel.translate_inputs(prefs.turkish, w, cx)
+            panel.translate_inputs(w, cx)
         }
-        if old.turkish != prefs.turkish
-            || old.custom_ui != prefs.custom_ui
+        if spoken
             || old.whitespace != prefs.whitespace
             || old.symbols != prefs.symbols
             || old.indent_guides != prefs.indent_guides
@@ -666,13 +654,13 @@ impl Pad {
                             .flex_1()
                             .min_w_0()
                             .truncate()
-                            .child(i18n::labels(self.settings.prefs.turkish)(title)),
+                            .child(i18n::labels()(title)),
                     )
                     .child(
                         div()
                             .id("close-tool")
                             .role(Role::Button)
-                            .aria_label(i18n::labels(self.settings.prefs.turkish)("Close dialog"))
+                            .aria_label(i18n::labels()("Close dialog"))
                             .cursor_pointer()
                             .px_1()
                             .rounded_sm()
@@ -778,7 +766,7 @@ impl Pad {
     }
 
     fn language_preference(&self, indent: bool, cx: &Context<Self>) -> AnyElement {
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let selected = if indent {
             self.settings.indent_language
         } else {
@@ -829,7 +817,7 @@ impl Pad {
 
     fn print_field(&self, index: usize, cx: &Context<Self>) -> AnyElement {
         use PrintField::*;
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let selected = self.settings.prefs.printing.fields[index];
         let choices = [
             (Blank, "None"),
@@ -888,6 +876,39 @@ impl Pad {
             .into_any_element()
     }
 
+    fn language_button(&self, cx: &Context<Self>) -> impl IntoElement + use<> {
+        // Languages keep their own names, so everybody finds theirs.
+        fn label(choice: Interface, name: &'static str) -> &'static str {
+            let ours = [Interface::SYSTEM, Interface::CUSTOM].contains(&choice);
+            if ours { i18n::labels()(name) } else { name }
+        }
+        let chosen = self.settings.prefs.interface();
+        let name = i18n::choices()
+            .find(|(choice, _)| *choice == chosen)
+            .map_or("English", |(choice, name)| label(choice, name));
+        let pad = cx.weak_entity();
+        Button::new("interface-language")
+            .small()
+            .label(format!("{name}  ▾"))
+            .dropdown_menu_with_anchor(Anchor::TopLeft, move |menu, _, _| {
+                i18n::choices().fold(
+                    menu.min_w(px(180.)).max_h(px(360.)).scrollable(true),
+                    |menu, (choice, name)| {
+                        let pad = pad.clone();
+                        menu.item(
+                            PopupMenuItem::new(label(choice, name))
+                                .checked(choice == chosen)
+                                .on_click(move |_, w, cx| {
+                                    let _ = pad.update(cx, |p, cx| {
+                                        p.change_settings(Change::Interface(choice), w, cx)
+                                    });
+                                }),
+                        )
+                    },
+                )
+            })
+    }
+
     fn choose_page(&mut self, id: Page, w: &mut Window, cx: &mut Context<Self>) {
         self.settings.select_page(id);
         self.desktop_fields(id, w, cx);
@@ -916,7 +937,7 @@ impl Pad {
             muted,
         } = colors;
         let prefs = self.settings.prefs;
-        let tr = i18n::labels(prefs.turkish);
+        let tr = i18n::labels();
         let page = self.settings.page;
         let button = |label: &'static str| {
             div()
@@ -1089,9 +1110,7 @@ impl Pad {
         let panel = match page {
             Page::General => centered()
                 .child(group("Interface language").child(row()
-                    .child(option("English",!prefs.turkish && !prefs.custom_ui,Change::Turkish(false)))
-                    .child(option("Türkçe",prefs.turkish,Change::Turkish(true)))
-                    .when(i18n::available(),|s|s.child(option("Custom",prefs.custom_ui,Change::CustomUi)))
+                    .child(self.language_button(cx))
                     .child(button("Import language TSV…").on_click(cx.listener(|p,_,w,cx|p.import_ui_pack(w,cx))))))
                 .when(cfg!(target_os = "macos"), |s| s.child(group("Menu").child(
                     check("Show Menus in Window",prefs.window_menus,Change::WindowMenus(!prefs.window_menus)))))
@@ -1204,14 +1223,10 @@ impl Pad {
                         .on_click(cx.listener(|p,_,_,_| finder::manage_associations(&p.definitions)))))
                     .child(tr("To switch back, use Finder → Get Info → Open with → Change All.")))
                 .child(group("Finder context menu")
-                     .child(if prefs.turkish && self.settings.finder_enabled {
-                        "Etkin. Yeni dosya oluşturmak için klasörün boş alanına, NotepadRR ile açmak için bir metin dosyasına sağ tıklayın.".to_owned()
-                    } else if prefs.turkish {
-                        "Kapalı. Giriş Öğeleri ve Uzantılar bölümünde NotepadRR yanındaki ⓘ düğmesine tıklayıp Dosya Sağlayıcı'yı etkinleştirin.".to_owned()
-                    } else if self.settings.finder_enabled {
-                        format!("Enabled. Right-click a folder background for New File or a text file for Open with {}.", PRODUCT.trim())
+                     .child(if self.settings.finder_enabled {
+                        i18n::fill("Enabled. Right-click a folder background for New File or a text file for Open with {}.", &[PRODUCT.trim()])
                     } else {
-                        format!("Off. In Login Items & Extensions, find {} (nrr) under By App. Click ⓘ and enable File Provider (Finder on earlier macOS versions).", PRODUCT.trim())
+                        i18n::fill("Off. In Login Items & Extensions, find {} (nrr) under By App. Click ⓘ and enable File Provider (Finder on earlier macOS versions).", &[PRODUCT.trim()])
                     })
                     .child(row().child(button("Manage Finder Extensions…")
                         .on_click(cx.listener(|_,_,_,_| finder::manage_extension())))
@@ -1219,7 +1234,7 @@ impl Pad {
             Page::Language if self.tabs.is_empty() => centered().child(tr("Open a document to choose its language.")),
             Page::Language => {
                 let t = &self.tabs[self.active];
-                let label = syntax::label(&t.editor.read(cx).language_name(), self.settings.prefs.turkish);
+                let label = syntax::label(&t.editor.read(cx).language_name());
                 centered().child(group("Language Menu").child(tr("Current document"))
                     .child(row().child(syntax::language_button(t,label,chrome::viewport(w).width < px(760.),cx)))
                     .when(cfg!(feature="syntax"), |p|p.child(row().child(button("Define your language…").on_click(cx.listener(|p,_,w,cx|p.design_language(w,cx)))))))
@@ -1342,7 +1357,7 @@ impl Pad {
         } else {
             (
                 Panel::Preferences,
-                chrome::viewport(w).width < px(if prefs.turkish { 740. } else { 690. }),
+                chrome::viewport(w).width < px(if i18n::wide() { 740. } else { 690. }),
                 self.settings.position,
             )
         };
@@ -1353,7 +1368,7 @@ impl Pad {
                 .flex()
                 .flex_col()
                 .p_1()
-                .w(px(if prefs.turkish { 194. } else { 168. }))
+                .w(px(if i18n::wide() { 194. } else { 168. }))
                 .flex_shrink_0()
                 .overflow_y_scroll()
                 .bg(rgb(bg))
@@ -1531,10 +1546,7 @@ impl Pad {
                                         .max_h(px(60.))
                                         .id("preferences-feedback")
                                         .overflow_y_scroll()
-                                        .child(i18n::message(
-                                            &self.settings.feedback,
-                                            prefs.turkish,
-                                        )),
+                                        .child(i18n::message(&self.settings.feedback)),
                                 )
                             })
                             .child(

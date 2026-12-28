@@ -92,7 +92,7 @@ impl Pad {
     }
 
     pub(super) fn generate(&mut self, action: &Generate, w: &mut Window, cx: &mut Context<Self>) {
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         match *action {
             Generate::Selection(algo) => {
                 let Some(tab) = self.tabs.get(self.active) else {
@@ -195,7 +195,7 @@ impl Pad {
         *message = value
             .as_ref()
             .err()
-            .map(|e| i18n::labels(self.settings.prefs.turkish)(e).to_owned())
+            .map(|e| i18n::labels()(e).to_owned())
             .unwrap_or_default();
         result.update(cx, |s, cx| s.set_value(value.unwrap_or_default(), w, cx));
         cx.notify();
@@ -208,7 +208,7 @@ impl Pad {
         w: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         if paths.len() > 512 {
             self.status = tr("Choose at most 512 files.").into();
             cx.notify();
@@ -302,7 +302,7 @@ impl Pad {
 
     fn command_error(&mut self, msg: &'static str, cx: &mut Context<Self>) {
         if let Some(Tool::Run { message, .. }) = &mut self.tool {
-            *message = i18n::labels(self.settings.prefs.turkish)(msg).into();
+            *message = i18n::labels()(msg).into();
             cx.notify();
         }
     }
@@ -372,7 +372,7 @@ impl Pad {
             Ok(cmd) => cmd,
             Err(e) => return self.command_error(e, cx),
         };
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let (tx, rx) = async_channel::bounded(1);
         // Long-running programs must not occupy the editor's background worker pool.
         if std::thread::Builder::new()
@@ -439,7 +439,7 @@ impl Pad {
         colors: chrome::Colors,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let chrome::Colors {
             soft,
             ink,
@@ -602,7 +602,8 @@ mod tests {
             "File".to_string(),
             "/usr/bin/open -R $(FULL_CURRENT_PATH)".to_string(),
         )]);
-        let menus = i18n::menus(vec![menu(), run_menu(&saved)], true);
+        i18n::activate(i18n::Interface::TURKISH);
+        let menus = i18n::menus(vec![menu(), run_menu(&saved)]);
         assert_eq!(menus[0].name.as_ref(), "Araçlar");
         assert_eq!(menus[0].items.len(), 4);
         for (item, algorithm) in menus[0].items.iter().zip(Algorithm::ALL) {

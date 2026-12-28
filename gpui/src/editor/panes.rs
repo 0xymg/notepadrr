@@ -349,9 +349,7 @@ impl Pad {
             self.open_groups(pair, 1);
             self.select(self.active, w, cx);
         } else {
-            self.status =
-                i18n::labels(self.settings.prefs.turkish)("Open two tabs to move a document")
-                    .into();
+            self.status = i18n::labels()("Open two tabs to move a document").into();
             cx.notify();
         }
     }
@@ -472,10 +470,7 @@ impl Pad {
         let existing = self.panes.is_cloned(source);
         if !existing {
             let Some(view) = self.make_clone(self.active, side, w, cx) else {
-                self.status = i18n::labels(self.settings.prefs.turkish)(
-                    "Clone View requires an editable document",
-                )
-                .into();
+                self.status = i18n::labels()("Clone View requires an editable document").into();
                 cx.notify();
                 return;
             };
@@ -778,7 +773,7 @@ impl Pad {
             let mut editor = Editor::new(state);
             if !self.settings.extra.editor.is_empty() {
                 let layout = self.settings.extra.editor.clone();
-                let tr = i18n::labels(self.settings.prefs.turkish);
+                let tr = i18n::labels();
                 let read_only = tab.read_only
                     || inactive(side).is_some()
                     || tab.file.as_ref().is_some_and(Source::read_only_page);
@@ -810,11 +805,13 @@ impl Pad {
                         || tab.file.as_ref().is_some_and(Source::read_only_page),
                 )
                 .bordered(false)
-                .aria_label(if i == self.active && inactive(side).is_none() {
-                    "Document text"
-                } else {
-                    "Other document"
-                })
+                .aria_label(i18n::labels()(
+                    if i == self.active && inactive(side).is_none() {
+                        "Document text"
+                    } else {
+                        "Other document"
+                    },
+                ))
                 .font_family(chrome::typeface(self.settings.prefs.font, cx))
                 .text_size(px(self.views.sizes[side]
                     .unwrap_or(self.settings.prefs.size)
@@ -826,7 +823,7 @@ impl Pad {
         };
         if let Some(state) = &self.panes.review {
             let split = state.read(cx).mode() == DiffMode::Split;
-            let tr = i18n::labels(self.settings.prefs.turkish);
+            let tr = i18n::labels();
             let button = |id: &'static str| {
                 div()
                     .id(id)

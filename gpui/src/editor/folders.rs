@@ -446,7 +446,7 @@ impl Pad {
                     .truncate()
                     .when(root, |s| s.font_weight(FontWeight::MEDIUM))
                     .child(if row.unavailable {
-                        format!("{name} · unavailable")
+                        format!("{name} · {}", i18n::labels()("unavailable"))
                     } else {
                         name
                     }),
@@ -463,7 +463,7 @@ impl Pad {
                 let item = |label: &'static str| {
                     let path = target.clone();
                     let pad = pad.clone();
-                    PopupMenuItem::new(label).on_click(move |_, w, cx| {
+                    PopupMenuItem::new(i18n::labels()(label)).on_click(move |_, w, cx| {
                         let _ = pad.update(cx, |p, cx| p.folder_action(label, Some(&path), w, cx));
                     })
                 };
@@ -490,7 +490,7 @@ impl Pad {
         w: &Window,
         cx: &Context<Self>,
     ) -> Option<AnyElement> {
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let f = &self.folders;
         if !f.visible {
             return None;
@@ -515,15 +515,13 @@ impl Pad {
                     .flex_1()
                     .truncate()
                     .font_weight(FontWeight::MEDIUM)
-                    .child(i18n::labels(self.settings.prefs.turkish)(TITLE)),
+                    .child(i18n::labels()(TITLE)),
             )
             .child(
                 div()
                     .id("close-folder-panel")
                     .role(Role::Button)
-                    .aria_label(i18n::labels(self.settings.prefs.turkish)(
-                        "Close folder panel",
-                    ))
+                    .aria_label(i18n::labels()("Close folder panel"))
                     .cursor_pointer()
                     .px_1()
                     .rounded_sm()
@@ -596,23 +594,22 @@ impl Pad {
                         div()
                             .id("add-folder")
                             .role(Role::Button)
-                            .aria_label(i18n::labels(self.settings.prefs.turkish)(
-                                "Open Folder as Workspace",
-                            ))
+                            .aria_label(i18n::labels()("Open Folder as Workspace"))
                             .p_3()
                             .text_color(rgb(muted))
                             .cursor_pointer()
-                            .child(i18n::labels(self.settings.prefs.turkish)("Add a folder…"))
+                            .child(i18n::labels()("Add a folder…"))
                             .on_click(cx.listener(|p, _, w, cx| p.choose_folders(w, cx))),
                     )
                 })
                 .child(list)
                 .when(f.limited, |d| {
-                    d.child(div().p_1().text_color(rgb(muted)).child(i18n::labels(
-                        self.settings.prefs.turkish,
-                    )(
-                        "Tree limit reached · collapse folders",
-                    )))
+                    d.child(
+                        div()
+                            .p_1()
+                            .text_color(rgb(muted))
+                            .child(i18n::labels()("Tree limit reached · collapse folders")),
+                    )
                 })
                 .into_any_element(),
         )

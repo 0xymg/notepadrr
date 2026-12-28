@@ -80,10 +80,10 @@ int main(void) {
         assert(nrr_set_floating(view, 1) && testWindow.level == NSFloatingWindowLevel);
         assert(nrr_set_floating(view, 0) && testWindow.level == NSNormalWindowLevel);
         NSLog(@"Window-level toggle passed");
-        NSDictionary *options = aboutOptions(@"1.0.0-rc.1", NO);
+        NSDictionary *options = aboutOptions(@"1.0.0-rc.1");
         assert([options[NSAboutPanelOptionApplicationVersion] isEqual:@"1.0.0-rc.1"]);
         assert([options[NSAboutPanelOptionApplicationName] isEqual:@"NotepadRR"]);
-        NSString *debug = diagnosticReport(@"1.0.0-rc.1", 171, 53, YES, YES);
+        NSString *debug = diagnosticReport(@"1.0.0-rc.1", 171, 53, YES, @"tr");
         assert([debug containsString:@"NotepadRR 1.0.0-rc.1"] && [debug containsString:@"UI: tr"]);
         assert([debug containsString:@"Encodings: 53"] && ![debug containsString:NSHomeDirectory()]);
         NSLog(@"About panel and diagnostic report passed");

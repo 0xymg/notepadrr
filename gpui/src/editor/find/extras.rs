@@ -262,7 +262,7 @@ impl Pad {
                                 (Some(Extra::Incremental { preview, .. }), Some(Ok(ranges))) => {
                                     let count = ranges.len();
                                     preview.set(ranges, cx);
-                                    format!("Matches: {count}")
+                                    i18n::fill("Matches: {}", &[&count.to_string()])
                                 }
                                 (_, Some(Err(message))) => message,
                                 _ if wrapped && backward => "Wrapped to the bottom".into(),

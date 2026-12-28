@@ -324,7 +324,7 @@ impl Pad {
         self.status = if count == 1 {
             "Column edited at 1 position".into()
         } else {
-            format!("Column edited at {count} positions")
+            i18n::fill("Column edited at {} positions", &[&count.to_string()])
         };
     }
 
@@ -335,7 +335,7 @@ impl Pad {
     ) -> Option<AnyElement> {
         let panel = self.column.as_ref()?;
         let chrome::Colors { line, muted, .. } = chrome::Colors::current(cx);
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let numeric = panel.numeric;
         let row = || div().flex().items_center().gap_3();
         let label = |text| div().w(px(107.)).flex_shrink_0().child(tr(text));
@@ -403,33 +403,32 @@ impl Pad {
                         ),
                     ),
             );
-        let footer =
-            row()
-                .pt_2()
-                .justify_end()
-                .child(div().mr_auto().text_color(rgb(muted)).child(
-                    if self.settings.prefs.turkish {
-                        format!("{} konum", panel.targets.len())
-                    } else if panel.targets.len() == 1 {
-                        "1 position".to_owned()
-                    } else {
-                        format!("{} positions", panel.targets.len())
-                    },
-                ))
-                .child(
-                    Button::new("column-cancel")
-                        .label(tr("Cancel"))
-                        .small()
-                        .on_click(cx.listener(|pad, _, w, cx| pad.close_tools(w, cx))),
-                )
-                .child(
-                    Button::new("column-ok")
-                        .label(tr("OK"))
-                        .primary()
-                        .small()
-                        .min_w(px(62.))
-                        .on_click(cx.listener(|pad, _, w, cx| pad.apply_column(w, cx))),
-                );
+        let footer = row()
+            .pt_2()
+            .justify_end()
+            .child(
+                div()
+                    .mr_auto()
+                    .text_color(rgb(muted))
+                    .child(match panel.targets.len() {
+                        1 => tr("1 position").to_owned(),
+                        n => i18n::fill("{} positions", &[&n.to_string()]),
+                    }),
+            )
+            .child(
+                Button::new("column-cancel")
+                    .label(tr("Cancel"))
+                    .small()
+                    .on_click(cx.listener(|pad, _, w, cx| pad.close_tools(w, cx))),
+            )
+            .child(
+                Button::new("column-ok")
+                    .label(tr("OK"))
+                    .primary()
+                    .small()
+                    .min_w(px(62.))
+                    .on_click(cx.listener(|pad, _, w, cx| pad.apply_column(w, cx))),
+            );
         let body = div()
             .flex()
             .flex_col()

@@ -207,10 +207,7 @@ impl Pad {
         self.close_search(cx);
         self.library.count = Some(cx.new(|cx| InputState::new(w, cx).default_value("1")));
         self.library.until_end = false;
-        let name = cx.new(|cx| {
-            InputState::new(w, cx)
-                .placeholder(i18n::labels(self.settings.prefs.turkish)("Macro name"))
-        });
+        let name = cx.new(|cx| InputState::new(w, cx).placeholder(i18n::labels()("Macro name")));
         self.library.enter = Some(cx.subscribe(&name, |pad, _, event: &InputEvent, cx| {
             if matches!(event, InputEvent::PressEnter { .. }) {
                 pad.save_recording(cx);
@@ -394,7 +391,7 @@ impl Pad {
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let name = self.library.name.as_ref()?;
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let button = |id: &'static str, primary: bool| {
             div()
                 .id(id)
@@ -413,19 +410,18 @@ impl Pad {
                 })
                 .child(tr(id))
         };
-        let mut head =
-            div()
-                .flex()
-                .gap_2()
-                .flex_wrap()
-                .items_center()
-                .child(i18n::labels(self.settings.prefs.turkish)("Name:"))
-                .child(
-                    div().max_w(px(280.)).flex_1().child(
-                        Input::new(name)
-                            .aria_label(i18n::labels(self.settings.prefs.turkish)("Macro name")),
-                    ),
-                );
+        let mut head = div()
+            .flex()
+            .gap_2()
+            .flex_wrap()
+            .items_center()
+            .child(i18n::labels()("Name:"))
+            .child(
+                div()
+                    .max_w(px(280.))
+                    .flex_1()
+                    .child(Input::new(name).aria_label(i18n::labels()("Macro name"))),
+            );
         if let Some((edit, _)) = &self.library.editing {
             let title = match edit {
                 NameEdit::Rename => "Rename",
@@ -464,13 +460,11 @@ impl Pad {
             .child(
                 div().w(px(76.)).child(
                     Input::new(self.library.count.as_ref()?)
-                        .aria_label(i18n::labels(self.settings.prefs.turkish)(
-                            "Number of repetitions",
-                        ))
+                        .aria_label(i18n::labels()("Number of repetitions"))
                         .readonly(self.library.until_end),
                 ),
             )
-            .child(i18n::labels(self.settings.prefs.turkish)("times"))
+            .child(i18n::labels()("times"))
             .child(
                 button("Until end of file", self.library.until_end).on_click(cx.listener(
                     |p, _, _, cx| {
@@ -498,17 +492,17 @@ impl Pad {
             .child(head)
             .child(playback)
             .when(!self.library.message.is_empty(), |p| {
-                p.child(div().child(i18n::message(&self.library.message,self.settings.prefs.turkish)))
+                p.child(div().child(i18n::message(&self.library.message)))
             })
             .child(
                 div()
                     .text_size(px(11.))
                     .opacity(0.75)
-                    .child(if self.tape.ready() {
+                    .child(tr(if self.tape.ready() {
                         "Macros are stored locally in plain text, including inserted text and search terms."
                     } else {
                         "Use Record, edit or search, then Stop to save a new macro."
-                    }),
+                    })),
             );
         if self.library.editing.is_none() && !self.library.items.is_empty() {
             panel = panel.child(
@@ -689,7 +683,8 @@ mod tests {
                 shortcut: None,
             });
         }
-        let menu = i18n::menus(vec![library.menu()], true).remove(0);
+        i18n::activate(i18n::Interface::TURKISH);
+        let menu = i18n::menus(vec![library.menu()]).remove(0);
         assert!(matches!(menu.items[base], MenuItem::Separator));
         for (item, expected) in menu.items[base + 1..].iter().zip(["File", "Run"]) {
             let MenuItem::Action { name, action, .. } = item else {

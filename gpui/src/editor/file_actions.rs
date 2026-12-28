@@ -281,7 +281,7 @@ impl Pad {
         #[cfg(not(target_os = "linux"))]
         let dialog = native::rename_dialog(&tab.title);
         #[cfg(target_os = "linux")]
-        let dialog = linux::rename(&tab.title, self.settings.prefs.turkish, w, cx);
+        let dialog = linux::rename(&tab.title, w, cx);
         let editor = tab.editor.clone();
         tab.saving = true;
         self.writing_files = true;
@@ -361,7 +361,7 @@ impl Pad {
                         if p.active == i {
                             p.select(i, w, cx);
                         }
-                        p.status = format!("Renamed to {}", p.tabs[i].title);
+                        p.status = i18n::fill("Renamed to {}", &[&p.tabs[i].title]);
                         p.write_later(true, cx);
                     }
                     Some(Err(e)) => {
@@ -681,9 +681,9 @@ impl Pad {
         let revision = tab.revision;
         let answer = w.prompt(
             PromptLevel::Warning,
-            "Move this file to the Trash?",
+            i18n::labels()("Move this file to the Trash?"),
             Some(&path.display().to_string()),
-            &["Cancel", "Move to Trash"],
+            &[i18n::answer("Cancel"), i18n::answer("Move to Trash")],
             cx,
         );
         cx.spawn_in(w, async move |view, cx| {

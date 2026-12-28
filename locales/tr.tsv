@@ -351,7 +351,7 @@ Recent Files History	Son dosyalar
 Recent Files…	Son Dosyalar…
 Recent files…	Son dosyalar…
 Record macro  ⌥⌘R	Makro kaydet  ⌥⌘R
-Recovery stores unsaved text locally. Turning it off removes the saved session.	Kurtarma, kaydedilmemiş metinleri bu Mac'te saklar. Kapatırsanız kayıtlı oturum silinir.
+Recovery stores unsaved text locally. Turning it off removes the saved session.	Kurtarma, kaydedilmemiş metinleri bu bilgisayarda saklar. Kapatırsanız kayıtlı oturum silinir.
 Red	Kırmızı
 Redo	Yinele
 Redo  ⇧⌘Z	Yinele  ⇧⌘Z
@@ -457,7 +457,7 @@ Tab size	Sekme boyutu
 Tabs	Sekme
 Tabs and Spaces	Sekmeler ve Boşluklar
 Text to Insert	Eklenecek metin
-To switch back, use Finder → Get Info → Open with → Change All.	Geri almak için Finder → Bilgi Ver → Birlikte Aç → Tümünü Değiştir yolunu izleyin.
+To switch back, use Finder → Get Info → Open with → Change All.	Geri almak için Finder → Bilgi Ver → Şununla Aç → Tümünü Değiştir yolunu izleyin.
 Toggle Block Comment	Blok Yorumu Ekle/Kaldır
 Toggle Bookmark	Yer İmi Ekle/Kaldır
 Toggle Line Comment	Satır Yorumu Ekle/Kaldır
@@ -1264,3 +1264,221 @@ Preferences reset	Tercihler sıfırlandı
 Choose	Seç
 Unmapped or merged	Eşleşmeyen veya birleştirilen
 Menu	Menü
+Show in File Manager	Dosya Yöneticisinde Göster
+Open Folder in File Manager	Klasörü Dosya Yöneticisinde Aç
+Show Backups in File Manager	Yedekleri dosya yöneticisinde göster
+Applies to Save and Save All. Copies stay on this computer until you delete them.	Kaydet ve Tümünü Kaydet için geçerlidir. Kopyalar siz silene kadar bu bilgisayarda kalır.
+Save and Save All use a private folder on this computer.	Kaydet ve Tümünü Kaydet bu bilgisayarda özel bir klasör kullanır.
+An existing settings file will be loaded. Documents and local paths stay on this computer.	Varsa mevcut ayar dosyası yüklenecek. Belgeler ve yerel dosya yolları bu bilgisayarda kalır.
+A newer release is missing its Linux package or checksum. Try again later.	Yeni sürümün Linux paketi veya sağlama toplamı eksik. Daha sonra tekrar deneyin.
+Choose Edit → Modify File Path to link this file on this computer	Dosyayı bu bilgisayarda bağlamak için Düzen → Dosya Yolunu Değiştir’i seçin
+Delimiter selection (Ctrl+double-click)	Ayraçlar arasını seç (Ctrl+çift tık)
+Ctrl+click to open HTTP and HTTPS links	HTTP ve HTTPS bağlantılarını Ctrl+tıkla aç
+Ctrl+Space shows suggestions on demand.	Önerileri görmek için Ctrl+Boşluk tuşlarına basın.
+Show switcher on Ctrl+Tab	Ctrl+Tab ile belge değiştiriciyi göster
+Release Ctrl to switch · Esc to cancel	Geçmek için Ctrl'yi bırakın · İptal için Esc
+Not available here. Right-click the title bar for the window menu.	Burada kullanılamıyor. Pencere menüsü için başlık çubuğuna sağ tıklayın.
+Maximize	Büyüt
+Restore	Önceki boyuta getir
+Full Screen	Tam Ekran
+Use Ctrl, Super or F1–F24. Escape cancels.	Ctrl, Super veya F1–F24 kullanın. Escape ile iptal edebilirsiniz.
+Rename File	Dosyayı Yeniden Adlandır
+The file stays in its current folder. Unsaved edits stay in this tab.	Dosya bulunduğu klasörde kalır. Kaydedilmemiş düzenlemeler bu sekmede kalır.
+New filename	Yeni dosya adı
+Insert Date and Time	Tarih ve Saat Ekle
+Use a date pattern such as yyyy-MM-dd HH:mm:ss. Put literal words in single quotes.	yyyy-MM-dd HH:mm:ss gibi bir tarih kalıbı yazın. Düz metinleri tek tırnak içine alın.
+Date and time format	Tarih ve saat biçimi
+Your desktop decides which application opens a type of file. Choose NotepadRR in its settings, or right-click a file in the file manager and choose Open With.	Bir dosya türünü hangi uygulamanın açacağını masaüstünüz belirler. Masaüstü ayarlarından NotepadRR’ı seçin ya da dosya yöneticisinde bir dosyaya sağ tıklayıp Birlikte Aç’ı kullanın.
+File changed. Nothing moved.	Dosya değişti. Hiçbir şey taşınmadı.
+Could not move this file to the Trash	Bu dosya Çöp Sepeti’ne taşınamadı
+Open dialog unavailable	Aç penceresi kullanılamıyor
+Quit {}	{} uygulamasından çık
+NotepadRR {0} is available. You have {1}.	NotepadRR {0} çıktı. Yüklü sürüm {1}.
+NotepadRR {} is up to date.	NotepadRR {} güncel.
+No public release found on GitHub. You have {}.	GitHub’da yayımlanmış sürüm bulunamadı. Yüklü sürüm {}.
+1 position	1 konum
+{} positions	{} konum
+Enabled. Right-click a folder background for New File or a text file for Open with {}.	Etkin. Yeni dosya oluşturmak için klasörün boş alanına, {} ile açmak için bir metin dosyasına sağ tıklayın.
+Off. In Login Items & Extensions, find {} (nrr) under By App. Click ⓘ and enable File Provider (Finder on earlier macOS versions).	Kapalı. Oturum Açma Öğeleri ve Genişletmeler bölümünde {} yanındaki ⓘ düğmesine tıklayıp Dosya Sağlayıcı'yı etkinleştirin.
+Loaded page only	Yalnızca yüklü sayfa
+Full file path	Tam dosya yolu
+Created	Oluşturulma
+Modified	Değiştirilme
+Bytes on disk	Diskteki bayt
+Document	Belge
+Scope	Kapsam
+Characters without line endings	Satır sonları hariç karakter
+Words	Sözcük
+Document length (UTF-8 bytes)	Belge uzunluğu (UTF-8 bayt)
+Selected characters	Seçili karakter
+Selected UTF-8 bytes	Seçili UTF-8 bayt
+Selection ranges	Seçim aralığı
+Search “{}”	Ara “{}”
+{0} hits in {1} files	{1} dosyada {0} eşleşme
+limit reached	sınıra ulaşıldı
+An independent project bringing the Notepad++ experience to macOS in Rust.	Notepad++ deneyimini Rust ile macOS’a taşıyan bağımsız bir proje.
+An independent project bringing the Notepad++ experience to Linux in Rust.	Notepad++ deneyimini Rust ile Linux’a taşıyan bağımsız bir proje.
+Version	Sürüm
+Debug Info	Hata Ayıklama Bilgileri
+All lines are already bookmarked	Bütün satırlar zaten işaretli
+Copy some text before replacing bookmarked lines	İşaretli satırları değiştirmeden önce metin kopyalayın
+Inverting would exceed 10,000 bookmarks	Tersine çevirince 10.000 işaret sınırı aşılır
+No bookmarked lines in this tab	Bu sekmede işaretli satır yok
+Over 10,000 bookmarks. Clear bookmarks or narrow your search.	10.000 işaretten fazla. İşaretleri temizleyin veya aramayı daraltın.
+Replacement exceeds 16 MiB. Copy less text or use fewer bookmarks.	Değiştirilecek metin 16 MiB’ı aşıyor. Daha az metin kopyalayın veya işaret sayısını azaltın.
+Column edited at 1 position	Sütun 1 konumda düzenlendi
+Enter the text to insert.	Eklenecek metni girin.
+Choose an XML file up to 4 MiB	En fazla 4 MiB’lık bir XML dosyası seçin
+Import Function List XML	İşlev Listesi XML’ini İçe Aktar
+Import completion API XML	Tamamlama API XML’ini İçe Aktar
+Remove imported API and Function List?	İçe aktarılan API ve İşlev Listesi kaldırılsın mı?
+Copy Full File Path	Tam Dosya Yolunu Kopyala
+Selection changed	Seçim değişti
+Selection found	Seçim bulundu
+Selection found · wrapped	Seçim bulundu · baştan devam edildi
+Classic Mac output disabled	Classic Mac çıktısı kapatıldı
+Save to write classic Mac CR line endings	Classic Mac CR satır sonlarını yazmak için kaydedin
+Another tab already uses this path.	Bu yolu başka bir sekme kullanıyor.
+Could not lay out the document	Belge sayfalara yerleştirilemedi
+Could not open the print panel.	Yazdırma penceresi açılamadı.
+Could not start printing. Check the default printer.	Yazdırma başlatılamadı. Varsayılan yazıcıyı kontrol edin.
+Document output failed	Belge çıktısı alınamadı
+Editing enabled	Düzenleme açıldı
+File changed or protected. Nothing moved.	Dosya değişti veya korunuyor. Hiçbir şey taşınmadı.
+Move this file to the Trash?	Bu dosya Çöp Sepeti’ne taşınsın mı?
+Move to Trash	Çöp Sepeti’ne Taşı
+No backups for this file yet	Bu dosyanın henüz yedeği yok
+Printing cancelled because the active document changed.	Etkin belge değiştiği için yazdırma iptal edildi.
+Rename failed	Yeniden adlandırılamadı
+Save dialog unavailable	Kaydetme penceresi kullanılamıyor
+Cancelled	İptal edildi
+Choose an absolute directory path	Mutlak bir klasör yolu seçin
+Enter decimal code points in order, from 0 to 1114111.	Ondalık kod noktalarını 0 ile 1114111 arasında, sırayla girin.
+Match found	Eşleşme bulundu
+No character in range	Aralıkta karakter yok
+Wrapped to the bottom	Sondan devam edildi
+Wrapped to the top	Baştan devam edildi
+Cancelled · no documents changed	İptal edildi · hiçbir belge değişmedi
+Cancelled · nothing written	İptal edildi · hiçbir şey yazılmadı
+Documents changed. Try again.	Belgeler değişti. Tekrar deneyin.
+Open files changed. Try again.	Açık dosyalar değişti. Tekrar deneyin.
+Over 64 MiB of output. Narrow your search.	Çıktı 64 MiB’ı aşıyor. Aramayı daraltın.
+Replace and save files on disk?	Diskteki dosyalarda değiştirilip kaydedilsin mi?
+Replace in opened documents?	Açık belgelerde değiştirilsin mi?
+Use Undo in each tab to revert. Files will stay unsaved.	Geri dönmek için her sekmede Geri Al’ı kullanın. Dosyalar kaydedilmeden kalır.
+Changes on disk cannot be undone in the editor.	Diskteki değişiklikler düzenleyicide geri alınamaz.
+Document changed. Try again.	Belge değişti. Tekrar deneyin.
+Over 50,000 highlights. Clear this style or narrow your search.	50.000 vurgudan fazla. Bu stili temizleyin veya aramayı daraltın.
+Could not install nrr	nrr kurulamadı
+Create a link in ~/.local/bin to this copy of NotepadRR. Your shell settings and existing commands will stay unchanged.	~/.local/bin içinde bu NotepadRR kopyasına bir bağlantı oluşturulur. Kabuk ayarlarınız ve var olan komutlar değişmez.
+Install	Kur
+Install the nrr command?	nrr komutu kurulsun mu?
+nrr installed	nrr kuruldu
+Copy file name	Dosya adını kopyala
+Copy path	Yolu kopyala
+Remove All	Tümünü Kaldır
+unavailable	kullanılamıyor
+Redact up to 16 MiB at a time	Tek seferde en fazla 16 MiB karartılabilir
+Select text to redact	Karartılacak metni seçin
+Select up to 10,000 separate ranges	En fazla 10.000 ayrı aralık seçin
+Macros are stored locally in plain text, including inserted text and search terms.	Makrolar, eklenen metin ve arama terimleriyle birlikte bu bilgisayarda düz metin olarak saklanır.
+Use Record, edit or search, then Stop to save a new macro.	Yeni bir makro için Kaydet’e basın, düzenleyin veya arayın, sonra Durdur’a basın.
+Select a smaller area for the column edit.	Sütun düzenlemesi için daha küçük bir alan seçin.
+Select two or more lines first.	Önce iki veya daha fazla satır seçin.
+Select up to 5,000 insertion points.	En fazla 5.000 ekleme noktası seçin.
+Select up to 5,000 lines for the column edit.	Sütun düzenlemesi için en fazla 5.000 satır seçin.
+Select up to 5,000 lines.	En fazla 5.000 satır seçin.
+The column edit exceeds 32 MiB. Select a smaller area.	Sütun düzenlemesi 32 MiB’ı aşıyor. Daha küçük bir alan seçin.
+Log rotated	Günlük dosyası yenilendi
+Log truncated	Günlük kısaltıldı
+Log updated	Günlük güncellendi
+Monitoring	İzleniyor
+Pause	Duraklat
+Paused	Duraklatıldı
+Resume	Sürdür
+First 2,000 symbols	İlk 2.000 sembol
+No matching symbols	Eşleşen sembol yok
+No symbols found	Sembol bulunamadı
+Indexing…	Dizin oluşturuluyor…
+Available for editable files up to 2 MiB.	En fazla 2 MiB’lık düzenlenebilir dosyalarda kullanılabilir.
+{} symbols	{} sembol
+Dec	Ond
+Hex	Onalt
+Comparing…	Karşılaştırılıyor…
+Comparison is limited to 2 MiB and 50,000 lines per tab.	Karşılaştırma sekme başına 2 MiB ve 50.000 satırla sınırlıdır.
+Comparison is limited to 2 MiB per tab.	Karşılaştırma sekme başına 2 MiB ile sınırlıdır.
+Document text	Belge metni
+Other document	Diğer belge
+No text differences	Metin farkı yok
+Cancel to save the workspace first. Files on disk stay in place.	Önce çalışma alanını kaydetmek için iptal edin. Diskteki dosyalar yerinde kalır.
+Choose File…	Dosya Seç…
+Discard changes to this workspace?	Bu çalışma alanındaki değişiklikler atılsın mı?
+Nested items will also leave the project. Files on disk stay in place.	İçindeki ögeler de projeden çıkar. Diskteki dosyalar yerinde kalır.
+Remove this item from the workspace?	Bu öge çalışma alanından kaldırılsın mı?
+Workspace	Çalışma Alanı
+Workspace save dialog unavailable	Çalışma alanını kaydetme penceresi kullanılamıyor
+Add Files from Directory…	Klasördeki Dosyaları Ekle…
+Add Files…	Dosya Ekle…
+Add Folder	Klasör Ekle
+Add New Project	Yeni Proje Ekle
+Import Folder Contents	Klasör İçeriğini İçe Aktar
+Modify File Path…	Dosya Yolunu Değiştir…
+Move Down	Aşağı Taşı
+Move Up	Yukarı Taşı
+New Workspace	Yeni Çalışma Alanı
+Open Workspace…	Çalışma Alanı Aç…
+Reload Workspace	Çalışma Alanını Yeniden Yükle
+Cannot use shortcuts.xml	shortcuts.xml kullanılamıyor
+Export shortcuts.xml	shortcuts.xml Dışa Aktar
+Validate shortcuts.xml	shortcuts.xml Doğrula
+Review shortcuts.xml	shortcuts.xml Gözden Geçir
+Import	İçe Aktar
+Settings changed. Review again.	Ayarlar değişti. Tekrar gözden geçirin.
+No additional occurrence to undo	Geri alınacak başka geçiş yok
+No matching occurrences	Eşleşen geçiş yok
+Select up to 5,000 occurrences	En fazla 5.000 geçiş seçin
+Choose a UDL file under 1 MiB.	1 MiB’tan küçük bir UDL dosyası seçin.
+Definition removed	Tanım kaldırıldı
+Enter both block comment markers.	Blok yorumunun iki işaretini de girin.
+Ignore case	Harf boyutunu yoksay
+Use a language name of 1–48 characters.	1–48 karakterlik bir dil adı kullanın.
+Use a single token per marker, up to 40 bytes.	İşaret başına en fazla 40 baytlık tek bir sözcük kullanın.
+Use at most 2,048 keywords and 32 KiB.	En fazla 2.048 anahtar sözcük ve 32 KiB kullanın.
+Window level unavailable	Pencere düzeyi değiştirilemiyor
+✓ Ignore case	✓ Harf boyutunu yoksay
+Matches: {}	Eşleşme: {}
+Match on line {}	{}. satırda eşleşme
+Matches marked: {}	İşaretlenen eşleşme: {}
+Matches marked: {0} · Bookmarked lines: {1}	İşaretlenen eşleşme: {0} · Yer imi konan satır: {1}
+Matches styled: {}	Stil uygulanan eşleşme: {}
+Copied {} bytes	{} bayt kopyalandı
+Bookmark on line {}	{}. satırda yer imi
+Recorded {} steps	{} adım kaydedildi
+Column edited at {} positions	Sütun {} konumda düzenlendi
+Bookmarks inverted · {}	Yer imleri ters çevrildi · {}
+Relink the missing project file	Eksik proje dosyasını yeniden bağlayın
+Copy saved to {}	Kopya kaydedildi: {}
+Renamed to {}	Yeni ad: {}
+Could not save {}	Kaydedilemedi: {}
+Saved {}	Kaydedildi: {}
+Reloaded as {}	{} olarak yeniden yüklendi
+Save to write {}	{} olarak yazmak için kaydedin
+Normal	Normal
+Read only · editing locked	Salt okunur · düzenleme kilitli
+Opening…	Açılıyor…
+Choose File	Dosya Seç
+Add to Project	Projeye Ekle
+Open Workspace	Çalışma Alanını Aç
+Search Here	Burada Ara
+Document, selection or marks changed. Try again.	Belge, seçim veya işaretler değişti. Yeniden deneyin.
+Place the cursor in the document.	İmleci belgeye yerleştirin.
+No more matching occurrences	Başka eşleşme yok
+Place the caret beside a matching brace	İmleci eşi olan bir ayracın yanına yerleştirin
+Import UDL XML	UDL XML İçe Aktar
+Choose shortcuts.xml	shortcuts.xml Seç
+Phrase not found	Metin bulunamadı
+Search failed	Arama başarısız
+Run and Save Macros	Makroları Çalıştır ve Kaydet
+Language exported.	Dil dışa aktarıldı.
+Strike	Üstü çizili
+Panel {}:	Panel {}:

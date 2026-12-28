@@ -98,8 +98,8 @@ pub(super) struct Panel {
 }
 
 impl Panel {
-    pub(super) fn translate_inputs(&self, turkish: bool, w: &mut Window, cx: &mut Context<Pad>) {
-        let tr = i18n::labels(turkish);
+    pub(super) fn translate_inputs(&self, w: &mut Window, cx: &mut Context<Pad>) {
+        let tr = i18n::labels();
         for (field, key) in [
             (&self.needle, "Find"),
             (&self.replacement, "Replace with"),
@@ -297,7 +297,7 @@ impl Pad {
             } else {
                 self.selected_find.take().unwrap_or(seed)
             };
-            let tr = i18n::labels(prefs.turkish);
+            let tr = i18n::labels();
             let needle = cx.new(|cx| {
                 InputState::new(w, cx)
                     .placeholder(tr("Find"))
@@ -484,7 +484,7 @@ impl Pad {
             files: false,
             directories: true,
             multiple: false,
-            prompt: Some("Search Here".into()),
+            prompt: Some(i18n::labels()("Search Here").into()),
         });
         cx.spawn_in(w, async move |view, cx| {
             if let Ok(Ok(Some(paths))) = prompt.await
@@ -786,7 +786,7 @@ impl Pad {
                             || !path.is_file()
                         {
                             return Err(format!(
-                                "Relink the missing project file: {}",
+                                "Relink the missing project file · {}",
                                 path.display()
                             ));
                         }
@@ -965,7 +965,7 @@ impl Pad {
                 panel.message = match outcome {
                     Ok(Output::Disk(_) | Output::Tabs(..)) => unreachable!(),
                     Err(e) => e.lines().next_back().unwrap_or("Search failed").into(),
-                    Ok(Output::Count(count)) => format!("Matches: {count}"),
+                    Ok(Output::Count(count)) => i18n::fill("Matches: {}", &[&count.to_string()]),
                     Ok(Output::Step(id, rev, previous, next)) => {
                         let tab = &pad.tabs[pad.active];
                         if tab.editor.entity_id() != id
@@ -982,7 +982,7 @@ impl Pad {
                             tab.editor
                                 .update(cx, |state, cx| state.nrr_select_found(range, false, cx));
                             captured = Some((tab.editor.clone(), false));
-                            format!("Match on line {line}")
+                            i18n::fill("Match on line {}", &[&line.to_string()])
                         } else {
                             captured = Some((tab.editor.clone(), false));
                             "No match found".into()
@@ -1050,12 +1050,14 @@ impl Pad {
                                     if marks_changed {
                                         t.set_marks(&rows, cx);
                                     }
-                                    format!(
-                                        "Matches marked: {requested} · Bookmarked lines: {}",
-                                        rows.len()
+                                    i18n::fill(
+                                        "Matches marked: {0} · Bookmarked lines: {1}",
+                                        &[&requested.to_string(), &rows.len().to_string()],
                                     )
                                 }
-                                Ok(None) => format!("Matches marked: {requested}"),
+                                Ok(None) => {
+                                    i18n::fill("Matches marked: {}", &[&requested.to_string()])
+                                }
                                 Err(message) => message.into(),
                             }
                         }

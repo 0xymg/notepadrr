@@ -45,7 +45,7 @@ struct MenuTarget {
 impl MenuTarget {
     fn item(&self, label: &'static str, cmd: Command, enabled: bool) -> PopupMenuItem {
         let target = self.clone();
-        PopupMenuItem::new(label)
+        PopupMenuItem::new(i18n::labels()(label))
             .disabled(!enabled)
             .on_click(move |_, w, cx| {
                 let route = target.route.clone();
@@ -313,7 +313,7 @@ impl Pad {
         w: &Window,
         cx: &Context<Self>,
     ) -> Option<AnyElement> {
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let index = self.projects.visible?;
         let slot = &self.projects.slots[index];
         let Colors {
@@ -342,9 +342,7 @@ impl Pad {
                 div()
                     .id("close-project")
                     .role(Role::Button)
-                    .aria_label(i18n::labels(self.settings.prefs.turkish)(
-                        "Close project panel",
-                    ))
+                    .aria_label(i18n::labels()("Close project panel"))
                     .cursor_pointer()
                     .px_1()
                     .rounded_sm()
@@ -377,7 +375,7 @@ impl Pad {
                         .ghost()
                         .xsmall()
                         .compact()
-                        .label(label)
+                        .label(tr(label))
                         .dropdown_menu(move |menu, _, cx| target.menu(menu, workspace, cx))
                 },
             ))
@@ -393,9 +391,7 @@ impl Pad {
                 .child(
                     div().min_w_0().flex_1().child(
                         Input::new(&edit.field)
-                            .aria_label(i18n::labels(self.settings.prefs.turkish)(
-                                "Project or folder name",
-                            ))
+                            .aria_label(i18n::labels()("Project or folder name"))
                             .small(),
                     ),
                 )
@@ -403,7 +399,7 @@ impl Pad {
                     div()
                         .id("commit-name")
                         .role(Role::Button)
-                        .aria_label(i18n::labels(self.settings.prefs.turkish)("Confirm name"))
+                        .aria_label(i18n::labels()("Confirm name"))
                         .cursor_pointer()
                         .px_1()
                         .child("✓")

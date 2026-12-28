@@ -55,17 +55,13 @@ impl Pad {
             self.status = "File paths copied".into();
             return;
         }
-        let turkish = self.settings.prefs.turkish;
-        let tr = i18n::labels(turkish);
+        let tr = i18n::labels();
         let confirm = (paths.len() > 10).then(|| {
             w.prompt(
                 PromptLevel::Info,
                 tr("Open selected files?"),
                 Some(&paths.len().to_string()),
-                &[
-                    i18n::answer("Cancel", turkish),
-                    i18n::answer("Open", turkish),
-                ],
+                &[i18n::answer("Cancel"), i18n::answer("Open")],
                 cx,
             )
         });

@@ -243,7 +243,7 @@ impl Pad {
             original.clone()
         };
         if selected.is_empty() || selected.len() > 8192 || state.selections().len() != 1 {
-            self.status = i18n::labels(self.settings.prefs.turkish)(if update {
+            self.status = i18n::labels()(if update {
                 "Select text or place the caret on a word"
             } else {
                 "Select one text range of 1–8192 bytes to find"
@@ -331,7 +331,7 @@ impl Pad {
         #[cfg(not(target_os = "linux"))]
         let response = native::stamp(kind, prefs.reverse_date);
         #[cfg(target_os = "linux")]
-        let response = linux::stamp(kind, prefs.reverse_date, prefs.turkish, w, cx);
+        let response = linux::stamp(kind, prefs.reverse_date, w, cx);
         cx.spawn_in(w, async move |view, cx| {
             let Ok(Some(value)) = response.recv().await else {
                 return;
@@ -392,7 +392,7 @@ impl Pad {
                 if op == Binary::Cut {
                     self.insert_utility_text("", w, cx);
                 }
-                self.status = format!("Copied {} bytes", data.len());
+                self.status = i18n::fill("Copied {} bytes", &[&data.len().to_string()]);
             }
             Ok(_) => self.status = "Clipboard write failed. Text left unchanged.".into(),
         }

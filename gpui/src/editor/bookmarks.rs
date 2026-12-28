@@ -144,7 +144,7 @@ impl Pad {
             ) {
                 Ok(rows) => {
                     tab.set_marks(&rows, cx);
-                    self.status = format!("Bookmarks inverted · {}", rows.len());
+                    self.status = i18n::fill("Bookmarks inverted · {}", &[&rows.len().to_string()]);
                     self.schedule(cx);
                 }
                 Err(message) => self.status = message.into(),

@@ -87,13 +87,7 @@ impl Tool {
         self.active = active;
         self
     }
-    fn draw(
-        self,
-        colors: Colors,
-        large: bool,
-        turkish: bool,
-        pad: WeakEntity<Pad>,
-    ) -> impl IntoElement + use<> {
+    fn draw(self, colors: Colors, large: bool, pad: WeakEntity<Pad>) -> impl IntoElement + use<> {
         let Self {
             name,
             icon,
@@ -102,7 +96,7 @@ impl Tool {
             enabled,
         } = self;
         let Colors { line, ink, .. } = colors;
-        let translated = i18n::labels(turkish)(name);
+        let translated = i18n::labels()(name);
         div()
             .id(name)
             .role(Role::Button)
@@ -260,7 +254,7 @@ pub(super) struct CommandBar {
     state: State,
     colors: Colors,
     large: bool,
-    turkish: bool,
+    language: i18n::Language,
     pad: WeakEntity<Pad>,
     command_scroll: ScrollHandle,
 }
@@ -290,19 +284,19 @@ impl Pad {
             find: self.find.is_some(),
         };
         let large = self.settings.prefs.large_icons;
-        let turkish = self.settings.prefs.turkish;
+        let language = i18n::language();
         // Keystrokes and caret motion update the document, not the command bar.
         // GPUI invalidates the cached subtree on bounds, hover and scroll changes.
         if self.command_bar.as_ref().is_none_or(|bar| {
             let bar = bar.read(cx);
-            (bar.state, bar.colors, bar.large, bar.turkish) != (state, colors, large, turkish)
+            (bar.state, bar.colors, bar.large, bar.language) != (state, colors, large, language)
         }) {
             let pad = cx.weak_entity();
             self.command_bar = Some(cx.new(|_| CommandBar {
                 state,
                 colors,
                 large,
-                turkish,
+                language,
                 pad,
                 command_scroll: self.command_scroll.clone(),
             }));
@@ -347,7 +341,7 @@ impl Render for CommandBar {
             groups = groups.children(
                 group
                     .into_iter()
-                    .map(|tool| tool.draw(colors, large, self.turkish, self.pad.clone())),
+                    .map(|tool| tool.draw(colors, large, self.pad.clone())),
             );
         }
         // Cached views are laid out as independent roots. Bound the scroll
@@ -388,7 +382,7 @@ impl Render for CommandBar {
                         state
                             .fixed()
                             .into_iter()
-                            .map(|tool| tool.draw(colors, large, self.turkish, self.pad.clone())),
+                            .map(|tool| tool.draw(colors, large, self.pad.clone())),
                     ),
             )
     }

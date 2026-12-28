@@ -582,7 +582,7 @@ pub(super) fn export(current: &Bindings, entries: &[Command]) -> Result<(String,
         };
         match (menu_id(cmd), Key::from_key(key)) {
             (Some(code), Ok(k)) => file.keys.push((code, k)),
-            _ => notes.push(format!("Skipped shortcut · {}", cmd.title(false))),
+            _ => notes.push(format!("Skipped shortcut · {}", cmd.english())),
         }
     }
     for (name, cmd) in &current.commands {
@@ -639,7 +639,7 @@ pub(super) fn review(
         if old.as_ref() != Some(&value) {
             notes.push(format!(
                 "{} · {} → {}",
-                cmd.title(false),
+                cmd.english(),
                 old.as_deref().unwrap_or("default"),
                 if new.is_empty() { "disabled" } else { &new }
             ));

@@ -68,11 +68,19 @@ struct Command {
 }
 
 impl Command {
-    fn title(&self, turkish: bool) -> SharedString {
-        let tr = |s: &SharedString| i18n::display(s.clone(), turkish);
-        let mut parts = self.path.iter().map(tr).collect::<Vec<_>>();
+    fn title(&self) -> SharedString {
+        self.words(|label| i18n::display(label.clone()))
+    }
+
+    /// Identifies the command in saved files, whatever the interface speaks.
+    fn english(&self) -> SharedString {
+        self.words(SharedString::clone)
+    }
+
+    fn words(&self, tr: impl Fn(&SharedString) -> SharedString) -> SharedString {
+        let mut parts = self.path.iter().map(&tr).collect::<Vec<_>>();
         let label = if let Some(slot) = self.action.as_any().downcast_ref::<ActivateSlot>() {
-            i18n::labels(turkish)("Activate Tab {}")
+            tr(&"Activate Tab {}".into())
                 .replace("{}", &slot.0.to_string())
                 .into()
         } else if self.action.as_any().is::<syntax::SetLanguage>()
@@ -179,7 +187,7 @@ fn commands() -> Vec<Command> {
     for indices in by_type.values().filter(|v| v.len() > 1) {
         for &i in indices {
             let item = &mut unique[i];
-            item.id = format!("{}|{}", item.action.name(), item.title(false));
+            item.id = format!("{}|{}", item.action.name(), item.english());
         }
     }
     for slot in 1..=9 {
@@ -456,7 +464,7 @@ impl Pad {
     }
 
     pub(super) fn prepare_shortcut_filter(&mut self, w: &mut Window, cx: &mut Context<Self>) {
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let filter =
             cx.new(|cx| InputState::new(w, cx).placeholder(tr("Filter commands or shortcuts")));
         let change = cx.subscribe(&filter, |p, _, event: &InputEvent, cx| {
@@ -471,7 +479,7 @@ impl Pad {
 
     fn assign_key(&mut self, command: &str, value: Option<String>, cx: &mut Context<Self>) {
         self.shortcuts.cancel();
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let Some(store) = &self.recovery.store else {
             self.shortcuts.message = tr("Settings store unavailable").into();
             cx.notify();
@@ -529,7 +537,7 @@ impl Pad {
         add: bool,
         cx: &mut Context<Self>,
     ) {
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         if self.recovery.store.is_none() {
             self.shortcuts.message = tr("Settings store unavailable").into();
             cx.notify();
@@ -568,9 +576,9 @@ impl Pad {
     }
 
     fn shortcut_row(&self, index: usize, colors: chrome::Colors, cx: &Context<Self>) -> AnyElement {
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let item = &self.shortcuts.entries()[index];
-        let title = item.title(self.settings.prefs.turkish);
+        let title = item.title();
         let custom = self.shortcuts.extra.contains_key(&item.id);
         let mut shortcuts = Vec::new();
         for binding in cx
@@ -669,7 +677,7 @@ impl Pad {
         colors: chrome::Colors,
         cx: &Context<Self>,
     ) -> impl IntoElement + use<> {
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let msg = if self.shortcuts.message.is_empty() {
             tr(self
                 .shortcuts
@@ -730,10 +738,7 @@ impl Pad {
             .filter(|(_, item)| item.group == active)
             .filter(|(_, item)| {
                 query.is_empty()
-                    || item
-                        .title(self.settings.prefs.turkish)
-                        .to_lowercase()
-                        .contains(&query)
+                    || item.title().to_lowercase().contains(&query)
                     || keys
                         .bindings_for_action(item.action.as_ref())
                         .any(|binding| {
@@ -810,7 +815,7 @@ mod tests {
         let id = |title: &str| {
             &catalog
                 .iter()
-                .find(|e| e.title(false).as_ref() == title)
+                .find(|e| e.english().as_ref() == title)
                 .unwrap_or_else(|| panic!("missing {title}"))
                 .id
         };
@@ -991,8 +996,9 @@ mod tests {
             .iter()
             .find(|c| c.id == "nrr.slot.2")
             .unwrap();
-        assert!(item.title(true).ends_with("2. sekmeyi etkinleştir"));
-        assert!(item.title(false).ends_with("Activate Tab 2"));
+        super::i18n::activate(super::i18n::Interface::TURKISH);
+        assert!(item.title().ends_with("2. sekmeyi etkinleştir"));
+        assert!(item.english().ends_with("Activate Tab 2"));
         super::rename_run(&mut m.extra, "Yeni", None);
         m.set_commands(&Default::default());
         assert!(m.extra.is_empty() && !m.entries().iter().any(|e| e.id.starts_with("nrr.run.")));

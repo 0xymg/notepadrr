@@ -49,7 +49,7 @@ fn order(count: usize, cancel: Option<usize>) -> Vec<usize> {
 /// Draw `Window::prompt` like the rest of the editor.
 pub(super) fn message_boxes(cx: &mut App) {
     cx.set_prompt_builder(|level, title, detail, answers, handle, w, cx| {
-        let cancel = [i18n::labels(false), i18n::labels(true)].map(|tr| tr("Cancel"));
+        let cancel = ["Cancel", i18n::labels()("Cancel")];
         let cancel = answers
             .iter()
             .position(|a| a.is_cancel() || cancel.contains(&a.label().as_ref()));
@@ -311,11 +311,10 @@ pub(super) fn ask(
 /// A new name for the file, without its folder.
 pub(in crate::editor) fn rename(
     name: &str,
-    turkish: bool,
     w: &mut Window,
     cx: &mut App,
 ) -> async_channel::Receiver<Option<String>> {
-    let tr = i18n::labels(turkish);
+    let tr = i18n::labels();
     let stem = std::path::Path::new(name).file_stem();
     ask(
         Question {

@@ -113,7 +113,7 @@ impl Pad {
             self.frame.dirty = true;
             tab.output_encoding = Some(encoding.to_owned());
             tab.savepoint.altered(&mut tab.revision);
-            self.status = format!("Save to write {encoding}");
+            self.status = i18n::fill("Save to write {}", &[encoding]);
             self.schedule(cx);
         }
         cx.notify();
@@ -217,9 +217,7 @@ impl Pad {
         self.close_search(cx);
         self.library.close();
         self.dismiss_tools();
-        let field = cx.new(|cx| {
-            InputState::new(w, cx).placeholder(i18n::labels(self.settings.prefs.turkish)("Number"))
-        });
+        let field = cx.new(|cx| InputState::new(w, cx).placeholder(i18n::labels()("Number")));
         let sub = cx.subscribe_in(&field, w, |pad, _, event: &InputEvent, w, cx| {
             if matches!(event, InputEvent::PressEnter { .. }) {
                 pad.jump_to_line(w, cx);
@@ -419,7 +417,7 @@ impl Pad {
                         p.panes.end_clone_for(editor.entity_id());
                         let recent = Recent::from(&source);
                         p.apply_reload(i, source, text, Reload::Manual, w, cx);
-                        p.status = format!("Reloaded as {}", p.tabs[i].encoding());
+                        p.status = i18n::fill("Reloaded as {}", &[p.tabs[i].encoding()]);
                         p.remember(recent, cx);
                     }
                     Err(e) => p.status = e,
@@ -515,7 +513,7 @@ impl Pad {
         cx: &mut Context<Self>,
     ) -> Option<impl IntoElement + use<>> {
         let tab = &self.tabs[self.active];
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let warning = tr(tab.external?);
         let editable = tab.file.as_ref().and_then(Source::page).is_none();
         let mut bar = div()
@@ -565,7 +563,7 @@ impl Pad {
         if !self.workspace.visible() {
             return None;
         }
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let button = |title: &'static str| {
             div()
                 .id(title)
@@ -696,7 +694,7 @@ impl Pad {
                             ),
                     )
                     .when(!jump.message.is_empty(), |s| {
-                        s.child(i18n::message(&jump.message, self.settings.prefs.turkish))
+                        s.child(i18n::message(&jump.message))
                     });
             return Some(self.tool_card("Go To…", 495., body, cx));
         } else {

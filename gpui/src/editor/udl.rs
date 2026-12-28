@@ -344,7 +344,7 @@ impl Pad {
             files: true,
             directories: false,
             multiple: false,
-            prompt: Some("Import UDL XML".into()),
+            prompt: Some(i18n::labels()("Import UDL XML").into()),
         });
         let Some(field) = self.designer.as_ref().map(|d| d.fields[0].clone()) else {
             return;
@@ -496,7 +496,7 @@ impl Pad {
             ink,
             muted,
         } = colors;
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let button = |label: &'static str| {
             div()
                 .id(label)
@@ -568,12 +568,12 @@ impl Pad {
                     }))
             }),
         );
-        let case_label = if form.ignore_case {
+        let case_toggle = button(if form.ignore_case {
             "✓ Ignore case"
         } else {
             "Ignore case"
-        };
-        let case_toggle = button(case_label).on_click(cx.listener(|p, _, _, cx| {
+        })
+        .on_click(cx.listener(|p, _, _, cx| {
             if let Some(d) = &mut p.designer {
                 d.ignore_case = !d.ignore_case;
                 cx.notify();
@@ -787,7 +787,7 @@ impl Pad {
                         .px_4()
                         .py_2()
                         .bg(rgb(soft))
-                        .child(i18n::message(&form.message, self.settings.prefs.turkish)),
+                        .child(i18n::message(&form.message)),
                 )
             })
             .child(actions);

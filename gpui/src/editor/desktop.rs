@@ -273,18 +273,14 @@ impl Pad {
             return true;
         }
         let revisions = self.revisions();
-        let turkish = self.settings.prefs.turkish;
-        let tr = i18n::labels(turkish);
+        let tr = i18n::labels();
         let prompt = w.prompt(
             PromptLevel::Warning,
             tr("Discard changes in this window?"),
             Some(tr(
                 "Unsaved documents and projects in this window will be removed from recovery.",
             )),
-            &[
-                i18n::answer("Cancel", turkish),
-                i18n::answer("Discard and Close", turkish),
-            ],
+            &[i18n::answer("Cancel"), i18n::answer("Discard and Close")],
             cx,
         );
         cx.spawn_in(w, async move |view, cx| {
@@ -410,9 +406,8 @@ impl Pad {
             self.new_window(Some(id), cx);
             return;
         }
-        let turkish = self.settings.prefs.turkish;
-        let tr = i18n::labels(turkish);
-        let mut buttons = vec![i18n::answer("Cancel", turkish)];
+        let tr = i18n::labels();
+        let mut buttons = vec![i18n::answer("Cancel")];
         buttons.extend(peers.iter().enumerate().map(|(i, peer)| {
             let p = peer.read(cx);
             PromptButton::new(format!(

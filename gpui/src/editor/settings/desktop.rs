@@ -144,7 +144,7 @@ impl Pad {
             files: false,
             directories: true,
             multiple: false,
-            prompt: Some(i18n::labels(self.settings.prefs.turkish)("Choose").into()),
+            prompt: Some(i18n::labels()("Choose").into()),
         });
         let prefs = self.settings.prefs;
         cx.spawn_in(w, async move |view, cx| {
@@ -203,7 +203,7 @@ impl Pad {
 
     pub(super) fn submit_fields(&mut self, page: Page, w: &mut Window, cx: &mut Context<Self>) {
         let value = |i: usize| self.settings.fields[i].read(cx).value().to_string();
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         self.settings.feedback.clear();
         match page {
             Page::Print => {
@@ -264,7 +264,7 @@ impl Pad {
     ) -> AnyElement {
         let o = &self.settings.extra;
         let prefs = self.settings.prefs;
-        let tr = i18n::labels(prefs.turkish);
+        let tr = i18n::labels();
         let row = || div().flex().flex_wrap().gap_2().items_center();
         let group = |name: &'static str| {
             div()

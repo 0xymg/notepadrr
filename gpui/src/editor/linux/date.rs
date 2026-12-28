@@ -181,7 +181,6 @@ fn custom(format: &str, now: &ZonedDateTime) -> Option<String> {
 pub(in crate::editor) fn stamp(
     kind: Stamp,
     reverse: bool,
-    turkish: bool,
     w: &mut Window,
     cx: &mut App,
 ) -> async_channel::Receiver<Option<String>> {
@@ -205,7 +204,7 @@ pub(in crate::editor) fn stamp(
         .and_then(|file| std::fs::read_to_string(file).ok())
         .filter(|format| custom(format, &ZonedDateTime::now()).is_some());
     let last = last.unwrap_or_else(|| USUAL.into());
-    let tr = i18n::labels(turkish);
+    let tr = i18n::labels();
     let answer = ask(
         Question {
             title: tr("Insert Date and Time"),

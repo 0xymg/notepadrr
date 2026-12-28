@@ -1,22 +1,155 @@
 //! Translate presentation strings only. Stable action names, keyboard bindings,
 //! filenames and user-defined languages are independent of the UI language.
 use super::*;
+pub(super) use rspad::recovery::preferences::Interface;
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-const TURKISH: &str = include_str!("tr.tsv");
+/// One language per line: its code, its own name and `locales/CODE.tsv`.
+macro_rules! locales {
+    ($($code:literal $name:literal,)+) => {
+        const LOCALES: &[(&str, &str, &str)] =
+            &[$(($code, $name, include_str!(concat!("../../../locales/", $code, ".tsv"))),)+];
+    };
+}
+locales! {
+    "de" "Deutsch",
+    "es" "Español",
+    "fr" "Français",
+    "it" "Italiano",
+    "pl" "Polski",
+    "pt-BR" "Português (Brasil)",
+    "tr" "Türkçe",
+    "ru" "Русский",
+    "zh-Hans" "简体中文",
+    "ja" "日本語",
+    "ko" "한국어",
+}
 
-fn lookup(key: &str) -> Option<&'static str> {
-    static TABLE: OnceLock<HashMap<&str, &str>> = OnceLock::new();
-    TABLE
-        .get_or_init(|| {
-            TURKISH
-                .lines()
-                .filter_map(|line| line.split_once('\t'))
-                .collect()
-        })
+/// The language on the screen, once `system` has been resolved.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum Language {
+    #[default]
+    English,
+    BuiltIn(usize),
+    Custom,
+}
+
+impl Language {
+    fn find(code: &str) -> Option<Self> {
+        let i = LOCALES.iter().position(|(id, ..)| *id == code)?;
+        Some(Self::BuiltIn(i))
+    }
+    fn resolve(choice: Interface) -> Self {
+        match choice {
+            Interface::SYSTEM => system(),
+            Interface::CUSTOM => Self::Custom,
+            other => Self::find(other.code()).unwrap_or_default(),
+        }
+    }
+    fn get(self, key: &str) -> Option<&'static str> {
+        match self {
+            Self::English => None,
+            Self::BuiltIn(i) => lookup(i, key),
+            Self::Custom => PACK.with_borrow(|p| p.table.get(key).copied()),
+        }
+    }
+    pub(super) fn code(self) -> &'static str {
+        match self {
+            Self::English => "en",
+            Self::BuiltIn(i) => LOCALES[i].0,
+            Self::Custom => "custom",
+        }
+    }
+}
+
+/// The first language of the system that the interface speaks.
+fn system() -> Language {
+    static FOUND: OnceLock<Language> = OnceLock::new();
+    *FOUND.get_or_init(|| preferred(sys_locale::get_locales()))
+}
+fn preferred(tags: impl Iterator<Item = String>) -> Language {
+    tags.filter_map(|tag| {
+        let tag = tag.replace('_', "-");
+        let mut parts = tag.split(['-', '.', '@']);
+        let code = parts.next()?.to_ascii_lowercase();
+        let rest: Vec<_> = parts.map(str::to_ascii_lowercase).collect();
+        let has = |names: &[&str]| rest.iter().any(|part| names.contains(&part.as_str()));
+        match code.as_str() {
+            "en" => Some(Language::English),
+            // Traditional Chinese is a language of its own and not here yet.
+            "zh" if has(&["hant"]) || (has(&["tw", "hk", "mo"]) && !has(&["hans"])) => None,
+            "zh" => Language::find("zh-Hans"),
+            // Closer than English, also for Portugal.
+            "pt" => Language::find("pt-BR"),
+            code => Language::find(code),
+        }
+    })
+    .next()
+    .unwrap_or_default()
+}
+
+fn lookup(locale: usize, key: &str) -> Option<&'static str> {
+    type Table = HashMap<&'static str, &'static str>;
+    static TABLES: [OnceLock<Table>; LOCALES.len()] = [const { OnceLock::new() }; LOCALES.len()];
+    TABLES[locale]
+        .get_or_init(|| rows(LOCALES[locale].2).collect())
         .get(key)
         .copied()
+}
+fn rows(table: &str) -> impl Iterator<Item = (&str, &str)> {
+    table.lines().filter_map(|line| line.split_once('\t'))
+}
+
+thread_local! { static LANGUAGE: std::cell::Cell<Language> = std::cell::Cell::default(); }
+
+/// The interface draws on one thread. Any other thread sees English.
+pub(super) fn language() -> Language {
+    LANGUAGE.get()
+}
+pub(super) fn activate(choice: Interface) {
+    LANGUAGE.set(Language::resolve(choice));
+}
+/// Lets the dialogs of AppKit ask for a label. It stays valid until the next question.
+#[cfg(not(target_os = "linux"))]
+pub(super) fn connect_native() {
+    use std::ffi::{CStr, CString, c_char};
+    unsafe extern "C" {
+        fn nrr_translate_with(lookup: extern "C" fn(*const c_char) -> *const c_char);
+    }
+    thread_local! { static LAST: std::cell::RefCell<CString> = std::cell::RefCell::default(); }
+    extern "C" fn answer(key: *const c_char) -> *const c_char {
+        // SAFETY: AppKit passes a NUL-terminated label that outlives this call.
+        let key = unsafe { CStr::from_ptr(key) };
+        let Some(text) = key.to_str().ok().and_then(translated) else {
+            return std::ptr::null();
+        };
+        LAST.with_borrow_mut(|last| {
+            *last = CString::new(text).unwrap_or_default();
+            last.as_ptr()
+        })
+    }
+    // SAFETY: The function has no state besides this thread's, where AppKit calls it.
+    unsafe { nrr_translate_with(answer) }
+}
+
+/// English labels are the shortest. The others get a little more room.
+pub(super) fn wide() -> bool {
+    language() != Language::English
+}
+/// What the settings offer: codes with the names of the languages in themselves.
+pub(super) fn choices() -> impl Iterator<Item = (Interface, &'static str)> {
+    let own = [
+        (Interface::SYSTEM, "System"),
+        (Interface::ENGLISH, "English"),
+    ];
+    own.into_iter()
+        .chain(
+            LOCALES
+                .iter()
+                .map(|(code, name, _)| (Interface::new(code), *name)),
+        )
+        .chain(available().then_some((Interface::CUSTOM, "Custom")))
 }
 
 // Menu labels have a static lifetime in GPUI. Intern only translated values,
@@ -26,7 +159,6 @@ struct Pack {
     table: HashMap<String, &'static str>,
     intern: std::collections::HashSet<&'static str>,
     bytes: usize,
-    active: bool,
 }
 thread_local! { static PACK:std::cell::RefCell<Pack>=std::cell::RefCell::default(); }
 const LIMIT: usize = 256 * 1024;
@@ -93,41 +225,48 @@ pub(super) fn install(raw: &str) -> Result<(), String> {
     PACK.with_borrow_mut(|p| p.table = table);
     Ok(())
 }
-pub(super) fn activate(on: bool) {
-    PACK.with_borrow_mut(|p| p.active = on)
-}
 pub(super) fn available() -> bool {
     PACK.with_borrow(|p| !p.table.is_empty())
 }
-fn custom(key: &str) -> Option<&'static str> {
-    PACK.with_borrow(|p| {
-        if p.active {
-            p.table.get(key).copied()
-        } else {
-            None
+fn translated(key: &str) -> Option<&'static str> {
+    #[cfg(not(target_os = "linux"))]
+    return language().get(key);
+    #[cfg(target_os = "linux")]
+    linux::text::adapted(key, |key| language().get(key))
+}
+pub(super) fn labels() -> fn(&'static str) -> &'static str {
+    |key| translated(key).unwrap_or(key)
+}
+/// A label with values for `{}`, or for `{0}` and `{1}` where a language may swap them.
+pub(super) fn fill(key: &'static str, values: &[&str]) -> String {
+    let mut parts = labels()(key).split('{');
+    let mut out = parts.next().unwrap_or_default().to_owned();
+    for (i, part) in parts.enumerate() {
+        let value = part.split_once('}').and_then(|(index, rest)| {
+            let index = if index.is_empty() {
+                i
+            } else {
+                index.parse().ok()?
+            };
+            Some((values.get(index)?, rest))
+        });
+        match value {
+            Some((value, rest)) => {
+                out.push_str(value);
+                out.push_str(rest);
+            }
+            None => {
+                out.push('{');
+                out.push_str(part);
+            }
         }
-    })
-}
-#[cfg(not(target_os = "linux"))]
-fn translated(key: &str, turkish: bool) -> Option<&'static str> {
-    if turkish { lookup(key) } else { custom(key) }
-}
-#[cfg(target_os = "linux")]
-fn translated(key: &str, turkish: bool) -> Option<&'static str> {
-    let value = if turkish { lookup(key) } else { custom(key) };
-    linux::text::adapted(key, value, turkish)
-}
-pub(super) fn labels(turkish: bool) -> fn(&'static str) -> &'static str {
-    if turkish {
-        |key| translated(key, true).unwrap_or(key)
-    } else {
-        |key| translated(key, false).unwrap_or(key)
     }
+    out
 }
 // GPUI knows the cancel and ok roles only from the English button text, so a
 // translated label has to keep its role explicitly.
-pub(super) fn answer(label: &'static str, turkish: bool) -> PromptButton {
-    let text = labels(turkish)(label);
+pub(super) fn answer(label: &'static str) -> PromptButton {
+    let text = labels()(label);
     match label {
         "Cancel" => PromptButton::cancel(text),
         "OK" => PromptButton::ok(text),
@@ -135,13 +274,13 @@ pub(super) fn answer(label: &'static str, turkish: bool) -> PromptButton {
     }
 }
 
-fn localize(menu: &mut Menu, turkish: bool) {
-    if let Some(title) = translated(&menu.name, turkish) {
+fn localize(menu: &mut Menu) {
+    if let Some(title) = translated(&menu.name) {
         menu.name = title.into()
     }
     for item in &mut menu.items {
         match item {
-            MenuItem::Submenu(sub) => localize(sub, turkish),
+            MenuItem::Submenu(sub) => localize(sub),
             MenuItem::Action { name, action, .. }
                 if action
                     .as_any()
@@ -153,7 +292,7 @@ fn localize(menu: &mut Menu, turkish: bool) {
                     && !action.as_any().is::<library::RunSaved>()
                     && !action.as_any().is::<windows::Activate>() =>
             {
-                if let Some(title) = translated(name, turkish) {
+                if let Some(title) = translated(name) {
                     *name = title.into()
                 }
             }
@@ -162,17 +301,17 @@ fn localize(menu: &mut Menu, turkish: bool) {
     }
 }
 
-pub(super) fn menus(mut items: Vec<Menu>, turkish: bool) -> Vec<Menu> {
-    if turkish || cfg!(target_os = "linux") || PACK.with_borrow(|p| p.active) {
-        items.iter_mut().for_each(|m| localize(m, turkish));
+pub(super) fn menus(mut items: Vec<Menu>) -> Vec<Menu> {
+    if language() != Language::English || cfg!(target_os = "linux") {
+        items.iter_mut().for_each(localize);
     }
     items
 }
-pub(super) fn display(label: SharedString, turkish: bool) -> SharedString {
-    translated(&label, turkish).map_or(label, Into::into)
+pub(super) fn display(label: SharedString) -> SharedString {
+    translated(&label).map_or(label, Into::into)
 }
-pub(super) fn message(label: &str, turkish: bool) -> String {
-    if let Some(v) = translated(label, turkish) {
+pub(super) fn message(label: &str) -> String {
+    if let Some(v) = translated(label) {
         return v.to_owned();
     }
     // Only interpolate numeric limits from our own prompts. Never translate
@@ -194,14 +333,14 @@ pub(super) fn message(label: &str, turkish: bool) -> String {
                 .and_then(|v| v.strip_suffix(after))
             && !n.is_empty()
             && n.bytes().all(|b| b.is_ascii_digit())
-            && let Some(local) = translated(template, turkish)
+            && let Some(local) = translated(template)
             && local.matches("{}").count() == 1
         {
             return local.replacen("{}", n, 1);
         }
     }
     if let Some((prefix, detail)) = label.split_once(" · ")
-        && let Some(v) = translated(prefix, turkish)
+        && let Some(v) = translated(prefix)
     {
         return format!("{v} · {detail}");
     }
@@ -217,7 +356,7 @@ impl Pad {
             files: true,
             directories: false,
             multiple: false,
-            prompt: Some(labels(self.settings.prefs.turkish)("Import language TSV…").into()),
+            prompt: Some(labels()("Import language TSV…").into()),
         });
         cx.spawn_in(w, async move |view, cx| {
             let Ok(Ok(Some(paths))) = dialog.await else {
@@ -262,7 +401,7 @@ impl Pad {
                                 cx.notify()
                             })
                         }
-                        p.change_settings(settings::Change::CustomUi, w, cx);
+                        p.change_settings(settings::Change::Interface(Interface::CUSTOM), w, cx);
                         p.settings.feedback = "Language file imported".into();
                         cx.refresh_windows();
                     }
@@ -277,26 +416,141 @@ impl Pad {
 
 #[cfg(test)]
 mod tests {
-    use super::{Menu, MenuItem, TURKISH, labels, lookup, menus};
+    use super::{
+        Interface, LOCALES, Language, Menu, MenuItem, activate, answer, fill, labels, menus,
+        preferred, rows,
+    };
     use crate::editor::{NewTab, ViewChecks, document_menus, languages, syntax};
-    use std::collections::HashSet;
+    use std::collections::{HashMap, HashSet};
+
+    fn table(code: &str) -> &'static str {
+        LOCALES.iter().find(|(id, ..)| *id == code).unwrap().2
+    }
+    fn message(label: &str, code: &str) -> String {
+        activate(Interface::new(code));
+        super::message(label)
+    }
+    fn answer_in(label: &'static str, code: &str) -> crate::editor::PromptButton {
+        activate(Interface::new(code));
+        answer(label)
+    }
+
+    // The interface leaves out no language and shows none half translated.
+    #[test]
+    fn every_language_file_is_offered_and_complete() {
+        let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../locales");
+        let mut files = std::fs::read_dir(folder)
+            .unwrap()
+            .filter_map(|entry| {
+                let name = entry.unwrap().file_name().into_string().unwrap();
+                name.strip_suffix(".tsv").map(str::to_owned)
+            })
+            .collect::<Vec<_>>();
+        files.sort();
+        let mut offered = LOCALES.iter().map(|l| l.0.to_owned()).collect::<Vec<_>>();
+        offered.sort();
+        assert_eq!(files, offered);
+
+        fn places(text: &str) -> Vec<&str> {
+            let mut found = text
+                .match_indices('{')
+                .filter_map(|(i, _)| Some(&text[i..=i + text[i..].find('}')?]))
+                .collect::<Vec<_>>();
+            found.sort();
+            found
+        }
+        let edges = |text: &str| (text.starts_with(' '), text.ends_with(' '));
+        let reference = rows(table("tr"))
+            .map(|(key, _)| key)
+            .collect::<HashSet<_>>();
+        let mut wrong = Vec::new();
+        for (code, _, raw) in LOCALES {
+            let mut seen = HashSet::new();
+            for line in raw.lines() {
+                let Some((key, value)) = line.split_once('\t') else {
+                    wrong.push(format!("{code}: no tab in {line:?}"));
+                    continue;
+                };
+                if !seen.insert(key) {
+                    wrong.push(format!("{code}: twice {key:?}"));
+                }
+                if !reference.contains(key) {
+                    wrong.push(format!("{code}: unknown {key:?}"));
+                }
+                let hotkey = key.split_once("  ").map(|(_, keys)| keys);
+                if value.trim().is_empty()
+                    || value.chars().any(char::is_control)
+                    || edges(key) != edges(value)
+                    || places(key) != places(value)
+                    || hotkey.is_some_and(|keys| !value.ends_with(&format!("  {keys}")))
+                {
+                    wrong.push(format!("{code}: {key:?} became {value:?}"));
+                }
+            }
+            for key in reference.iter().filter(|key| !seen.contains(*key)) {
+                wrong.push(format!("{code}: missing {key:?}"));
+            }
+        }
+        assert!(
+            wrong.is_empty(),
+            "{} rows\n{}",
+            wrong.len(),
+            wrong.join("\n")
+        );
+    }
+
+    #[test]
+    fn the_system_language_picks_the_closest_one() {
+        for (tags, expected) in [
+            (&["de-AT", "en-US"][..], "de"),
+            (&["tr_TR.UTF-8"], "tr"),
+            (&["en-TR", "tr-TR"], "en"),
+            (&["sv-SE", "fr-CA"], "fr"),
+            (&["pt-PT"], "pt-BR"),
+            (&["zh-Hans-CN"], "zh-Hans"),
+            (&["zh_CN.UTF-8"], "zh-Hans"),
+            (&["zh-Hant-TW", "ja-JP"], "ja"),
+            (&["zh_TW.UTF-8"], "en"),
+            (&["C.UTF-8"], "en"),
+            (&[], "en"),
+        ] {
+            let found = preferred(tags.iter().map(|tag| tag.to_string()));
+            assert_eq!(found.code(), expected, "{tags:?}");
+        }
+        assert_eq!(Language::resolve(Interface::new("tlh")), Language::English);
+    }
+
+    #[test]
+    fn values_follow_the_order_of_the_language() {
+        activate(Interface::TURKISH);
+        assert_eq!(
+            fill("{0} hits in {1} files", &["7", "2"]),
+            "2 dosyada 7 eşleşme"
+        );
+        assert_eq!(fill("Quit {}", &["a{1}b"]), "a{1}b uygulamasından çık");
+        activate(Interface::ENGLISH);
+        assert_eq!(
+            fill("{0} hits in {1} files", &["7", "2"]),
+            "7 hits in 2 files"
+        );
+        assert_eq!(fill("no {place", &["x"]), "no {place");
+    }
 
     #[test]
     fn translated_answers_keep_the_cancel_and_ok_roles() {
-        use super::answer;
         use crate::editor::PromptButton;
-        assert_eq!(answer("Cancel", true), PromptButton::cancel("İptal"));
-        assert_eq!(answer("OK", true), PromptButton::ok("Tamam"));
-        assert_eq!(answer("Save", true), PromptButton::new("Kaydet"));
-        assert_eq!(answer("Cancel", false), PromptButton::cancel("Cancel"));
+        assert_eq!(answer_in("Cancel", "tr"), PromptButton::cancel("İptal"));
+        assert_eq!(answer_in("OK", "tr"), PromptButton::ok("Tamam"));
+        assert_eq!(answer_in("Save", "tr"), PromptButton::new("Kaydet"));
+        assert_eq!(answer_in("Cancel", "en"), PromptButton::cancel("Cancel"));
         // Only our own label has the role, not a document of that name.
-        assert_eq!(answer("cancel", false), PromptButton::new("cancel"));
+        assert_eq!(answer_in("cancel", "en"), PromptButton::new("cancel"));
         super::install("Cancel\tAbbrechen").unwrap();
-        super::activate(true);
-        assert_eq!(answer("Cancel", false), PromptButton::cancel("Abbrechen"));
+        activate(Interface::CUSTOM);
+        assert_eq!(answer("Cancel"), PromptButton::cancel("Abbrechen"));
         super::install("File\tDatei").unwrap();
-        assert_eq!(answer("Cancel", false), PromptButton::cancel("Cancel"));
-        super::activate(false);
+        assert_eq!(answer("Cancel"), PromptButton::cancel("Cancel"));
+        activate(Interface::ENGLISH);
         super::install("").unwrap();
     }
     #[test]
@@ -312,22 +566,22 @@ mod tests {
             "The active document is read-only",
             "Macro name",
         ] {
-            assert_ne!(super::message(label, true), label, "{label}");
+            assert_ne!(message(label, "tr"), label, "{label}");
         }
         assert_eq!(
-            super::message("Moved to Trash · new edits kept in this tab", true),
+            message("Moved to Trash · new edits kept in this tab", "tr"),
             "Çöp Sepeti’ne taşındı · yeni düzenlemeler bu sekmede korundu"
         );
         assert_eq!(
-            super::message("Moved to Trash · /tmp/Open · Windows.txt", true),
+            message("Moved to Trash · /tmp/Open · Windows.txt", "tr"),
             "Çöp Sepeti’ne taşındı · /tmp/Open · Windows.txt"
         );
         assert_eq!(
-            super::message("Enter a page from 1 to 54321", true),
+            message("Enter a page from 1 to 54321", "tr"),
             "1 ile 54321 arasında bir sayfa girin"
         );
         assert_eq!(
-            super::message("Enter a page from 1 to notes.txt", true),
+            message("Enter a page from 1 to notes.txt", "tr"),
             "Enter a page from 1 to notes.txt"
         );
     }
@@ -348,11 +602,12 @@ mod tests {
             ("Macro completed · 12 runs", "Makro 12 kez çalıştı"),
             ("Restored abc unsaved tab(s)", "Restored abc unsaved tab(s)"),
         ] {
-            assert_eq!(super::message(en, true), tr);
-            assert_eq!(super::message(en, false), en);
+            assert_eq!(message(en, "tr"), tr);
+            assert_eq!(message(en, "en"), en);
         }
-        assert_eq!(syntax::label("text", true).as_ref(), "Düz Metin");
-        assert_eq!(syntax::label("udl:Plain Text", true).as_ref(), "Plain Text");
+        activate(Interface::TURKISH);
+        assert_eq!(syntax::label("text").as_ref(), "Düz Metin");
+        assert_eq!(syntax::label("udl:Plain Text").as_ref(), "Plain Text");
     }
 
     #[test]
@@ -361,76 +616,62 @@ mod tests {
             "Enter a page from 1 to {}\tSeite von 1 bis {}\nEnter a line from 1 to {}\tZeile",
         )
         .unwrap();
-        super::activate(true);
+        activate(Interface::CUSTOM);
         assert_eq!(
-            super::message("Enter a page from 1 to 25", false),
+            message("Enter a page from 1 to 25", "custom"),
             "Seite von 1 bis 25"
         );
         assert_eq!(
-            super::message("Enter a line from 1 to 25", false),
+            message("Enter a line from 1 to 25", "custom"),
             "Enter a line from 1 to 25"
         );
         assert_eq!(
-            super::message("Enter a byte offset from 0 to 4096", false),
+            message("Enter a byte offset from 0 to 4096", "custom"),
             "Enter a byte offset from 0 to 4096"
         );
-        super::activate(false);
+        activate(Interface::ENGLISH);
     }
     #[test]
     fn custom_pack_fallback_hotkeys_and_dynamic_names() {
         let raw = include_str!("../../../docs/examples/de.tsv");
         super::install(raw).unwrap();
-        super::activate(true);
-        assert_eq!(labels(false)("File"), "Datei");
-        assert_eq!(labels(false)("Unknown"), "Unknown");
+        activate(Interface::CUSTOM);
+        assert_eq!(labels()("File"), "Datei");
+        assert_eq!(labels()("Unknown"), "Unknown");
         let hotkey = if cfg!(target_os = "linux") {
             "Ctrl+F"
         } else {
             "⌘F"
         };
-        assert_eq!(labels(false)("Find  ⌘F"), format!("Suchen  {hotkey}"));
-        assert!(labels(false)("Search results").len() > 30);
+        assert_eq!(labels()("Find  ⌘F"), format!("Suchen  {hotkey}"));
+        assert!(labels()("Search results").len() > 30);
         assert!(super::install("Find  ⌘F\tSuchen").is_err());
         assert!(super::install("File\tA\nFile\tB").is_err());
-        let items = menus(
-            vec![Menu::new("File").items([MenuItem::action(
-                "Search",
-                syntax::SetLanguage("Search".into()),
-            )])],
-            false,
-        );
+        let items = menus(vec![Menu::new("File").items([MenuItem::action(
+            "Search",
+            syntax::SetLanguage("Search".into()),
+        )])]);
         assert!(matches!(&items[0].items[0],MenuItem::Action{name,..} if name.as_ref()=="Search"));
-        super::activate(false);
         super::install("").unwrap();
-        assert_eq!(labels(false)("File"), "File");
+        assert_eq!(labels()("File"), "File");
     }
     #[test]
     fn translations_preserve_hotkeys_and_user_text() {
-        let mut keys = HashSet::new();
-        for row in TURKISH.lines() {
-            let (en, tr) = row.split_once('\t').unwrap();
-            assert!(
-                keys.insert(en) && !tr.trim().is_empty() && !tr.contains('\t'),
-                "{en}"
-            );
-            if let Some((_, key)) = en.split_once("  ") {
-                assert!(tr.ends_with(key), "{en}");
-            }
-            assert_eq!(lookup(en), Some(tr));
-            // Linux has its own wording, `linux::text` tests it.
-            #[cfg(not(target_os = "linux"))]
-            {
-                assert_eq!(labels(false)(en), en);
-                assert_eq!(labels(true)(en), tr);
-            }
+        let turkish = rows(table("tr")).collect::<HashMap<_, _>>();
+        // Linux has its own wording, `linux::text` tests it.
+        #[cfg(not(target_os = "linux"))]
+        for (key, value) in &turkish {
+            activate(Interface::ENGLISH);
+            assert_eq!(labels()(key), *key);
+            activate(Interface::TURKISH);
+            assert_eq!(labels()(key), *value);
         }
-        let items = menus(
-            vec![Menu::new("File").items([
-                MenuItem::action("New Tab", NewTab).checked(true),
-                MenuItem::action("Search", syntax::SetLanguage("custom".into())),
-            ])],
-            true,
-        );
+        assert_eq!(turkish["File"], "Dosya");
+        activate(Interface::TURKISH);
+        let items = menus(vec![Menu::new("File").items([
+            MenuItem::action("New Tab", NewTab).checked(true),
+            MenuItem::action("Search", syntax::SetLanguage("custom".into())),
+        ])]);
         assert_eq!(items[0].name.as_ref(), "Dosya");
         assert!(
             matches!(&items[0].items[0],MenuItem::Action{name,action,checked:true,..} if name.as_ref()=="Yeni Sekme" && action.as_any().is::<NewTab>())
@@ -451,18 +692,16 @@ mod tests {
             }
         }
         let mut names = vec![];
-        for menu in menus(
-            document_menus(
-                languages::AUTO,
-                &[],
-                0,
-                &[],
-                ViewChecks::default(),
-                &Default::default(),
-                &Default::default(),
-            ),
-            true,
-        ) {
+        activate(Interface::TURKISH);
+        for menu in menus(document_menus(
+            languages::AUTO,
+            &[],
+            0,
+            &[],
+            ViewChecks::default(),
+            &Default::default(),
+            &Default::default(),
+        )) {
             walk(&menu, &mut names);
         }
         for label in [

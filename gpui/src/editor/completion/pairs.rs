@@ -166,7 +166,7 @@ impl Pad {
             return div().into_any_element();
         };
         let prefs = self.settings.prefs;
-        let tr = i18n::labels(prefs.turkish);
+        let tr = i18n::labels();
         let check = |title: &'static str, bit: u8| {
             let active = prefs.auto_pairs & bit != 0;
             div()

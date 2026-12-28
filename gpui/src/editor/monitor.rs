@@ -254,29 +254,30 @@ impl Pad {
         let t = &self.tabs[self.active];
         let m = t.monitor.as_ref()?;
         let page = t.file.as_ref()?.page()?;
+        let tr = i18n::labels();
         let state = if m.paused { "Paused" } else { "Monitoring" };
         let label = if m.paused { "Resume" } else { "Pause" };
         let detail = format!(
             "{} · {} bytes{}",
-            state,
+            tr(state),
             page.size,
             if m.notice.is_empty() {
                 String::new()
             } else {
-                format!(" · {}", m.notice)
+                format!(" · {}", i18n::message(&m.notice))
             }
         );
         let button = |label: &'static str| {
             div()
                 .id(label)
                 .role(Role::Button)
-                .aria_label(label)
+                .aria_label(tr(label))
                 .px_2()
                 .py_1()
                 .rounded_md()
                 .cursor_pointer()
                 .hover(move |s| s.bg(rgb(colors.line)))
-                .child(label)
+                .child(tr(label))
         };
         Some(
             div()

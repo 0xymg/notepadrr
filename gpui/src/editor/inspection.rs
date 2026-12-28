@@ -95,73 +95,56 @@ fn time(value: std::io::Result<SystemTime>) -> String {
         .unwrap_or_else(|| "—".into())
 }
 
+const LOADED_PAGE: &str = "Loaded page only";
+
 fn describe(
     stats: Counts,
     name: String,
     path: Option<PathBuf>,
     encoding: String,
     paged: bool,
-    tr: bool,
-) -> String {
+) -> Vec<(&'static str, String)> {
     let mut rows = Vec::new();
-    let mut row = |en: &str, turkish: &str, value: String| {
-        rows.push(format!("{}    {value}", if tr { turkish } else { en }))
-    };
+    let mut row = |label, value| rows.push((label, value));
     if let Some(path) = path {
-        row(
-            "Full file path",
-            "Tam dosya yolu",
-            path.display().to_string(),
-        );
+        row("Full file path", path.display().to_string());
         if let Ok(meta) = std::fs::metadata(path) {
-            row("Created", "Oluşturulma", time(meta.created()));
-            row("Modified", "Değiştirilme", time(meta.modified()));
-            row("Bytes on disk", "Diskteki bayt", meta.len().to_string());
+            row("Created", time(meta.created()));
+            row("Modified", time(meta.modified()));
+            row("Bytes on disk", meta.len().to_string());
         }
     } else {
-        row("Document", "Belge", name);
+        row("Document", name);
     }
-    row("Encoding", "Kodlama", encoding);
+    row("Encoding", encoding);
     if paged {
-        row(
-            "Scope",
-            "Kapsam",
-            if tr {
-                "Yalnızca yüklü sayfa"
-            } else {
-                "Loaded page only"
-            }
-            .into(),
-        );
+        row("Scope", LOADED_PAGE.into());
     }
     row(
         "Characters without line endings",
-        "Satır sonları hariç karakter",
         stats.characters.to_string(),
     );
-    row("Words", "Sözcük", stats.words.to_string());
-    row("Lines", "Satır", stats.lines.to_string());
-    row(
-        "Document length (UTF-8 bytes)",
-        "Belge uzunluğu (UTF-8 bayt)",
-        stats.bytes.to_string(),
-    );
-    row(
-        "Selected characters",
-        "Seçili karakter",
-        stats.selected.to_string(),
-    );
-    row(
-        "Selected UTF-8 bytes",
-        "Seçili UTF-8 bayt",
-        stats.selected_bytes.to_string(),
-    );
-    row(
-        "Selection ranges",
-        "Seçim aralığı",
-        stats.ranges.to_string(),
-    );
-    rows.join("\n")
+    row("Words", stats.words.to_string());
+    row("Lines", stats.lines.to_string());
+    row("Document length (UTF-8 bytes)", stats.bytes.to_string());
+    row("Selected characters", stats.selected.to_string());
+    row("Selected UTF-8 bytes", stats.selected_bytes.to_string());
+    row("Selection ranges", stats.ranges.to_string());
+    rows
+}
+
+// The labels follow the interface language, which only its own thread knows.
+fn report(rows: Vec<(&'static str, String)>) -> String {
+    let tr = i18n::labels();
+    let line = |(label, value): (&'static str, String)| {
+        let own = label == "Scope" && value == LOADED_PAGE;
+        format!(
+            "{}    {}",
+            tr(label),
+            if own { tr(LOADED_PAGE) } else { &value }
+        )
+    };
+    rows.into_iter().map(line).collect::<Vec<_>>().join("\n")
 }
 
 impl Pad {
@@ -204,23 +187,21 @@ impl Pad {
         let path = t.file.as_ref().map(|f| f.path().to_owned());
         let encoding = t.encoding().to_owned();
         let paged = t.file.as_ref().and_then(Source::page).is_some();
-        let tr = self.settings.prefs.turkish;
         let job = cx.background_spawn(async move {
-            describe(counts(&text, selections), title, path, encoding, paged, tr)
+            describe(counts(&text, selections), title, path, encoding, paged)
         });
         cx.spawn_in(w, async move |view, cx| {
-            let body = job.await;
-            let Ok(Some(prompt)) = view.update_in(cx, |p, w, cx| {
+            let rows = job.await;
+            let Ok(Some((prompt, body))) = view.update_in(cx, |p, w, cx| {
                 let t = p.tabs.get(p.active)?;
                 if t.editor != editor || t.revision != revision {
                     return None;
                 }
-                let title = i18n::labels(tr)("Summary");
-                let buttons = [
-                    i18n::answer("OK", tr),
-                    i18n::answer("Copy to Clipboard", tr),
-                ];
-                Some(w.prompt(PromptLevel::Info, title, Some(&body), &buttons, cx))
+                let body = report(rows);
+                let title = i18n::labels()("Summary");
+                let buttons = [i18n::answer("OK"), i18n::answer("Copy to Clipboard")];
+                let prompt = w.prompt(PromptLevel::Info, title, Some(&body), &buttons, cx);
+                Some((prompt, body))
             }) else {
                 return;
             };
@@ -236,13 +217,13 @@ impl Pad {
 
 #[cfg(not(target_os = "linux"))]
 unsafe extern "C" {
-    fn nrr_show_about(version: *const std::ffi::c_char, turkish: i32);
+    fn nrr_show_about(version: *const std::ffi::c_char);
     fn nrr_show_debug(
         version: *const std::ffi::c_char,
         modes: usize,
         encodings: usize,
         syntax: i32,
-        turkish: i32,
+        language: *const std::ffi::c_char,
     );
 }
 
@@ -251,14 +232,12 @@ impl Pad {
     pub(super) fn show_about(&self, _: &mut Window, _: &mut Context<Self>) {
         // AppKit copies the static NUL-terminated version string on the UI thread.
         unsafe {
-            nrr_show_about(
-                concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr().cast(),
-                i32::from(self.settings.prefs.turkish),
-            );
+            nrr_show_about(concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr().cast());
         }
     }
 
     pub(super) fn show_debug_info(&self, _: &mut Window, _: &mut Context<Self>) {
+        let language = std::ffi::CString::new(i18n::language().code()).unwrap_or_default();
         // Pass build capabilities only. The native sheet copies on explicit request.
         unsafe {
             nrr_show_debug(
@@ -266,7 +245,7 @@ impl Pad {
                 languages::MODES.len() - 2,
                 Encoding::ALL.len(),
                 i32::from(cfg!(feature = "syntax")),
-                i32::from(self.settings.prefs.turkish),
+                language.as_ptr(),
             );
         }
     }
@@ -275,17 +254,17 @@ impl Pad {
 #[cfg(target_os = "linux")]
 impl Pad {
     pub(super) fn show_about(&self, w: &mut Window, cx: &mut Context<Self>) {
-        linux::about(self.settings.prefs.turkish, w, cx);
+        linux::about(w, cx);
     }
 
     pub(super) fn show_debug_info(&self, w: &mut Window, cx: &mut Context<Self>) {
-        linux::debug_info(self.settings.prefs.turkish, w, cx);
+        linux::debug_info(w, cx);
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{Counts, Rope, counts, describe, masked};
+    use super::{Counts, Rope, counts, describe, masked, report};
     #[test]
     fn redaction_handles_disjoint_ranges_crlf_and_legacy_text() {
         let text = Rope::from("a🦀\r\nbc İ");
@@ -324,7 +303,13 @@ mod tests {
                 ranges: 2
             }
         );
-        let page = describe(stats, "demo".into(), None, "UTF-16 LE".into(), true, false);
+        let page = report(describe(
+            stats,
+            "demo".into(),
+            None,
+            "UTF-16 LE".into(),
+            true,
+        ));
         assert!(page.contains("Loaded page only") && page.contains("UTF-16 LE"));
         let empty = counts(&Rope::from(""), vec![]);
         assert_eq!((empty.lines, empty.characters, empty.words), (1, 0, 0));

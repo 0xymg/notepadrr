@@ -8,20 +8,11 @@ fn build() -> &'static str {
     option_env!("NRR_BUILD").unwrap_or("dev")
 }
 
-pub(in crate::editor) fn about(turkish: bool, w: &mut Window, cx: &mut App) {
-    let (description, version, close) = if turkish {
-        (
-            "Notepad++ deneyimini Rust ile Linux’a taşıyan bağımsız bir proje.",
-            "Sürüm",
-            "Tamam",
-        )
-    } else {
-        (
-            "An independent project bringing the Notepad++ experience to Linux in Rust.",
-            "Version",
-            "OK",
-        )
-    };
+pub(in crate::editor) fn about(w: &mut Window, cx: &mut App) {
+    let tr = i18n::labels();
+    let description =
+        tr("An independent project bringing the Notepad++ experience to Linux in Rust.");
+    let version = tr("Version");
     let detail = format!(
         "{version} {} ({})\n\n{description}\n\nMIT · github.com/0xymg/notepadrr",
         env!("CARGO_PKG_VERSION"),
@@ -31,7 +22,7 @@ pub(in crate::editor) fn about(turkish: bool, w: &mut Window, cx: &mut App) {
         PromptLevel::Info,
         "NotepadRR",
         Some(&detail),
-        &[close, "GitHub"],
+        &[i18n::answer("OK"), PromptButton::new("GitHub")],
         cx,
     );
     cx.spawn(async move |cx| {
@@ -52,7 +43,7 @@ fn system() -> String {
 }
 
 /// Only what the program can do and where it runs. Never the files of the user.
-pub(in crate::editor) fn debug_info(turkish: bool, w: &mut Window, cx: &mut App) {
+pub(in crate::editor) fn debug_info(w: &mut Window, cx: &mut App) {
     let report = format!(
         "NotepadRR {} (build {})\n{} · {}\nDisplay: {}\nUI: {}\nSyntax highlighting: {}\nLanguage modes: {}\nEncodings: {}",
         env!("CARGO_PKG_VERSION"),
@@ -60,7 +51,7 @@ pub(in crate::editor) fn debug_info(turkish: bool, w: &mut Window, cx: &mut App)
         system(),
         std::env::consts::ARCH,
         cx.compositor_name(),
-        if turkish { "tr" } else { "en" },
+        i18n::language().code(),
         if cfg!(feature = "syntax") {
             "on"
         } else {
@@ -69,11 +60,8 @@ pub(in crate::editor) fn debug_info(turkish: bool, w: &mut Window, cx: &mut App)
         languages::MODES.len() - 2,
         Encoding::ALL.len(),
     );
-    let (title, answers) = if turkish {
-        ("Hata Ayıklama Bilgileri", ["Tamam", "Panoya Kopyala"])
-    } else {
-        ("Debug Info", ["OK", "Copy to Clipboard"])
-    };
+    let title = i18n::labels()("Debug Info");
+    let answers = [i18n::answer("OK"), i18n::answer("Copy to Clipboard")];
     let answer = w.prompt(PromptLevel::Info, title, Some(&report), &answers, cx);
     cx.spawn(async move |cx| {
         if let Ok(1) = answer.await {

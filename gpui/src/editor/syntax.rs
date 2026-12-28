@@ -57,11 +57,7 @@ fn list(
     w: &mut Window,
     cx: &mut Context<PopupMenu>,
 ) -> PopupMenu {
-    let tr = i18n::labels(
-        owner
-            .upgrade()
-            .is_some_and(|p| p.read(cx).settings.prefs.turkish),
-    );
+    let tr = i18n::labels();
     menu = menu
         .action_context(focus.clone())
         .min_w(px(210.))
@@ -257,9 +253,7 @@ impl Pad {
         self.library.close();
         self.close_search(cx);
         let field = cx.new(|cx| {
-            InputState::new(w, cx).placeholder(i18n::labels(self.settings.prefs.turkish)(
-                "Language, extension or file name",
-            ))
+            InputState::new(w, cx).placeholder(i18n::labels()("Language, extension or file name"))
         });
         let sub = cx.subscribe_in(&field, w, |p, f, event: &InputEvent, w, cx| match event {
             InputEvent::PressEnter { .. } => {
@@ -330,11 +324,10 @@ impl Pad {
                 .flex_col()
                 .p_2()
                 .gap_1()
-                .child(Input::new(&picker.field).aria_label(i18n::labels(
-                    self.settings.prefs.turkish,
-                )(
-                    "Language, extension or file name"
-                )))
+                .child(
+                    Input::new(&picker.field)
+                        .aria_label(i18n::labels()("Language, extension or file name")),
+                )
                 .child(
                     div()
                         .id("language-results")
@@ -345,11 +338,12 @@ impl Pad {
                                 .flex()
                                 .flex_col()
                                 .when(empty, |s| {
-                                    s.child(div().px_2().py_2().child(i18n::labels(
-                                        self.settings.prefs.turkish,
-                                    )(
-                                        "No matching language"
-                                    )))
+                                    s.child(
+                                        div()
+                                            .px_2()
+                                            .py_2()
+                                            .child(i18n::labels()("No matching language")),
+                                    )
                                 })
                                 .children(modes.into_iter().enumerate().map(|(i, item)| {
                                     let (id, label) = item;
@@ -406,13 +400,13 @@ fn search(defs: &[UserLanguage], query: &str) -> Vec<(SharedString, SharedString
     list
 }
 
-pub(super) fn label(name: &str, turkish: bool) -> SharedString {
+pub(super) fn label(name: &str) -> SharedString {
     if let Some(name) = name.strip_prefix("udl:") {
         return name.to_owned().into();
     }
     let item = mode(name).unwrap_or_else(|| mode(PLAIN).unwrap());
     if matches!(item.id, PLAIN | languages::AUTO) {
-        i18n::labels(turkish)(item.label).into()
+        i18n::labels()(item.label).into()
     } else {
         item.label.into()
     }

@@ -1,4 +1,4 @@
-use super::{InputEvent, Pad, PathBuf, Source, chrome, find, input};
+use super::{InputEvent, Pad, PathBuf, Source, chrome, find, i18n, input};
 use Command::*;
 use ProjectWorkspace as Workspace;
 use gpui_kit::prelude::FluentBuilder;
@@ -231,9 +231,11 @@ impl Pad {
             Remove => {
                 let prompt = w.prompt(
                     PromptLevel::Warning,
-                    "Remove this item from the workspace?",
-                    Some("Nested items will also leave the project. Files on disk stay in place."),
-                    &["Cancel", "Remove"],
+                    i18n::labels()("Remove this item from the workspace?"),
+                    Some(i18n::labels()(
+                        "Nested items will also leave the project. Files on disk stay in place.",
+                    )),
+                    &[i18n::answer("Cancel"), i18n::answer("Remove")],
                     cx,
                 );
                 let revision = slot.revision;
@@ -353,11 +355,11 @@ impl Pad {
                 directories: quick || cmd == ImportDir,
                 multiple: cmd != Relink,
                 prompt: Some(
-                    if cmd == Relink {
+                    i18n::labels()(if cmd == Relink {
                         "Choose File"
                     } else {
                         "Add to Project"
-                    }
+                    })
                     .into(),
                 ),
             })
@@ -457,9 +459,11 @@ impl Pad {
         let confirm = slot.workspace.dirty.then(|| {
             w.prompt(
                 PromptLevel::Warning,
-                "Discard changes to this workspace?",
-                Some("Cancel to save the workspace first. Files on disk stay in place."),
-                &["Cancel", "Discard"],
+                i18n::labels()("Discard changes to this workspace?"),
+                Some(i18n::labels()(
+                    "Cancel to save the workspace first. Files on disk stay in place.",
+                )),
+                &[i18n::answer("Cancel"), i18n::answer("Discard")],
                 cx,
             )
         });
@@ -480,7 +484,7 @@ impl Pad {
                             files: true,
                             directories: false,
                             multiple: false,
-                            prompt: Some("Open Workspace".into()),
+                            prompt: Some(i18n::labels()("Open Workspace").into()),
                         })
                     });
                     match prompt {
@@ -564,7 +568,7 @@ impl Pad {
                 slot.busy = false;
                 match result {
                     Some(Ok(source)) => {
-                        p.status = format!("Saved {}", source.path().display());
+                        p.status = i18n::fill("Saved {}", &[&source.path().display().to_string()]);
                         if cmd != CopyAs {
                             slot.workspace.source = Some(source);
                             slot.workspace.dirty = false;

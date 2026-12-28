@@ -50,8 +50,10 @@ pub use crate::encoding::Encoding as NewEncoding;
 
 pub mod desktop;
 mod editor;
+mod interface;
 mod printing;
 pub use editor::{Indentation, Language, LanguageIndents, NewEnding, TabLayout};
+pub use interface::Interface;
 pub use printing::{PrintColor, PrintField, PrintSettings};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -60,6 +62,9 @@ pub struct Preferences {
     pub appearance: Appearance,
     pub turkish: bool,
     pub custom_ui: bool,
+    /// Read it with `interface()`. Files from before 1.1 have no such field.
+    #[serde(default = "Option::default", skip_serializing_if = "Option::is_none")]
+    pub interface: Option<Interface>,
     pub font: Typeface,
     pub size: u8,
     pub indent: u8,
@@ -148,6 +153,7 @@ impl Default for Preferences {
             appearance: Appearance::System,
             turkish: false,
             custom_ui: false,
+            interface: Some(Interface::SYSTEM),
             font: Typeface::Menlo,
             size: 13,
             indent: 4,
@@ -820,6 +826,8 @@ mod tests {
         fs::write(&path, br#"{"size":17}"#).unwrap();
         let expected = Preferences {
             size: 17,
+            // A file from before the language list keeps its English interface.
+            interface: None,
             ..Default::default()
         };
         assert_eq!(store.preferences().unwrap(), expected);

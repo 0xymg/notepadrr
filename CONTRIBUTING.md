@@ -115,6 +115,14 @@ To exercise the interface, copy the saved `release.json` as `update-response.jso
 2. Check for conflicting filenames and extensions. Include a detection test for ambiguous names.
 3. Add a small source fragment that exercises a language-specific token. Verify the colors in both themes and include non-ASCII text where practical.
 
+## Translating the interface
+
+Each file in [`locales`](locales) holds one language. A row has the English text, a tab and the translation. To correct a text, change only the part after the tab. Keep every `{}`, `{0}` and `{1}` and the shortcut after two spaces.
+
+You can try a file without compiling Rust through **Preferences → General → Interface language → Import language TSV…**.
+
+To add a language, copy `locales/de.tsv` to a file with the language code, translate it and add a row to `LOCALES` in [`i18n.rs`](gpui/src/editor/i18n.rs). `scripts/gpui.sh test i18n` reports missing rows, unknown rows and changed placeholders. A new text in the code needs a row in every file. English shows where a row is missing.
+
 ## Panel layout
 
 Use the corresponding Notepad++ dialog as the layout reference for every new or changed panel. Check the [upstream dialog resources](https://github.com/notepad-plus-plus/notepad-plus-plus/tree/master/PowerEditor/src) for the order of tabs, labels, fields, option groups and actions. Implement the layout in GPUI with the editor’s existing colors and macOS shortcuts. Keep shared controls in the same position when switching tabs. Leave unsupported actions out and document the gap.

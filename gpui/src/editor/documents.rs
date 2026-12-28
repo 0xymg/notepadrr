@@ -244,15 +244,13 @@ impl Pad {
                     .flex_1()
                     .truncate()
                     .font_weight(FontWeight::MEDIUM)
-                    .child(i18n::labels(self.settings.prefs.turkish)("Document List")),
+                    .child(i18n::labels()("Document List")),
             )
             .child(
                 div()
                     .id("close-document-list")
                     .role(Role::Button)
-                    .aria_label(i18n::labels(self.settings.prefs.turkish)(
-                        "Close Document List",
-                    ))
+                    .aria_label(i18n::labels()("Close Document List"))
                     .cursor_pointer()
                     .px_1()
                     .rounded_sm()
@@ -260,7 +258,7 @@ impl Pad {
                     .child("×")
                     .on_click(cx.listener(|p, _, _, cx| p.toggle_documents(cx))),
             );
-        let tr = i18n::labels(prefs.turkish);
+        let tr = i18n::labels();
         let column = |name: &'static str, col: Column| {
             let suffix = match sort {
                 Some((c, d)) if c == col => {

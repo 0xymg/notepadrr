@@ -3,21 +3,15 @@ use std::{cell::RefCell, collections::HashMap, sync::OnceLock};
 
 const WORDING: &str = include_str!("text.tsv");
 
-fn wording(key: &str, turkish: bool) -> Option<&'static str> {
-    static TABLE: OnceLock<HashMap<&str, [&str; 2]>> = OnceLock::new();
+fn wording(key: &str) -> Option<&'static str> {
+    static TABLE: OnceLock<HashMap<&str, &str>> = OnceLock::new();
     TABLE
         .get_or_init(|| {
-            WORDING
-                .lines()
-                .skip(1)
-                .filter_map(|line| {
-                    let mut parts = line.split('\t');
-                    Some((parts.next()?, [parts.next()?, parts.next()?]))
-                })
-                .collect()
+            let rows = WORDING.lines().skip(1);
+            rows.filter_map(|line| line.split_once('\t')).collect()
         })
         .get(key)
-        .map(|entry| entry[usize::from(turkish)])
+        .copied()
 }
 
 // Some keys belong to the desktop there, see `super::keys`, or have another custom.
@@ -48,12 +42,13 @@ fn hotkey(symbols: &str) -> Option<String> {
     Some(out)
 }
 
-/// The wording for a label, which `value` translates. None leaves it as it is.
-pub fn adapted(key: &str, value: Option<&'static str>, turkish: bool) -> Option<&'static str> {
-    let shown = value.unwrap_or(key);
-    if let Some(text) = wording(key, turkish) {
-        return Some(text);
+/// The wording for a label in the language of `lookup`. None leaves it as it is.
+pub fn adapted(key: &str, lookup: impl Fn(&str) -> Option<&'static str>) -> Option<&'static str> {
+    if let Some(text) = wording(key) {
+        return Some(lookup(text).unwrap_or(text));
     }
+    let value = lookup(key);
+    let shown = value.unwrap_or(key);
     let (label, symbols) = shown.rsplit_once("  ").unwrap_or(("", shown));
     let Some(keys) = hotkey(symbols) else {
         return value;
@@ -75,8 +70,8 @@ pub fn adapted(key: &str, value: Option<&'static str>, turkish: bool) -> Option<
 mod tests {
     use super::*;
 
-    fn adapt(key: &'static str, value: &'static str, turkish: bool) -> &'static str {
-        adapted(key, Some(value), turkish).unwrap()
+    fn adapt(key: &'static str, value: &'static str) -> &'static str {
+        adapted(key, |_| Some(value)).unwrap()
     }
 
     #[test]
@@ -92,9 +87,9 @@ mod tests {
             ("⇧⌘T", "Ctrl+Shift+T"),
             ("Two  words", "Two  words"),
         ] {
-            let text = adapt(label, label, false);
+            let text = adapt(label, label);
             assert_eq!(text, expected);
-            assert!(std::ptr::eq(text, adapt(label, label, false)));
+            assert!(std::ptr::eq(text, adapt(label, label)));
         }
     }
 
@@ -103,17 +98,36 @@ mod tests {
     fn no_label_mentions_a_mac() {
         // These belong to the parts of Settings that only exist there.
         let mac_only = ["Finder context menu", "Manage Finder Extensions…"];
-        for line in include_str!("../tr.tsv").lines() {
-            let (key, turkish) = line.split_once('\t').unwrap();
+        let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../locales");
+        for file in std::fs::read_dir(folder).unwrap() {
+            let path = file.unwrap().path();
+            let rows = std::fs::read_to_string(&path).unwrap();
+            check(&mac_only, rows.leak(), &path.display().to_string());
+        }
+    }
+
+    fn check(mac_only: &[&str], rows: &'static str, file: &str) {
+        let table: HashMap<_, _> = rows.lines().filter_map(|l| l.split_once('\t')).collect();
+        // Rows for the Mac alone, whose Linux wording is a row of its own.
+        let own = WORDING.lines().skip(1).filter_map(|l| l.split_once('\t'));
+        for (key, text) in own {
+            assert!(table.contains_key(text), "{key}");
+        }
+        for key in table.keys().copied() {
             if mac_only.contains(&key)
+                || key.starts_with("Enabled. Right-click a folder")
+                || key.starts_with("Off. In Login Items")
+                || key.contains("experience to macOS")
                 || key.starts_with("To switch back, use Finder")
                 || key.starts_with("Full screen · Option")
-                || key.contains("Classic Mac")
+                || key.to_lowercase().contains("classic mac")
                 || key.starts_with("Macintosh")
             {
                 continue;
             }
-            for text in [adapt(key, key, false), adapt(key, turkish, true)] {
+            let english = adapted(key, |_| None).unwrap_or(key);
+            let translated = adapted(key, |key| table.get(key).copied()).unwrap_or(key);
+            for text in [english, translated] {
                 assert!(
                     !text.contains(['⌘', '⌥', '⇧', '⌃'])
                         && ![
@@ -122,7 +136,7 @@ mod tests {
                         ]
                         .iter()
                         .any(|word| text.contains(word)),
-                    "{text}"
+                    "{file}: {text}"
                 );
             }
         }

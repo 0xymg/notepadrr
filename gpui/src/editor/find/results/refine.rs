@@ -158,7 +158,7 @@ impl Results {
 
 impl Pad {
     pub(in crate::editor) fn find_in_results(&mut self, w: &mut Window, cx: &mut Context<Self>) {
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         if self.results.rows.is_empty() || self.tabs.is_empty() {
             self.status = tr("No search results").into();
             cx.notify();
@@ -210,7 +210,7 @@ impl Pad {
         let Some(panel) = &mut self.find else {
             return;
         };
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         panel.reset();
         cx.notify();
         let needle = panel.needle.read(cx).value().to_string();
@@ -221,7 +221,7 @@ impl Pad {
         let docs = match self.results.documents(&self.tabs, cx) {
             Ok(docs) => docs,
             Err(e) => {
-                panel.message = i18n::display(e.into(), self.settings.prefs.turkish).to_string();
+                panel.message = i18n::display(e.into()).to_string();
                 return;
             }
         };
@@ -281,7 +281,6 @@ impl Pad {
                                 .unwrap_or("Search failed")
                                 .to_owned()
                                 .into(),
-                            pad.settings.prefs.turkish,
                         )
                         .to_string()
                     }

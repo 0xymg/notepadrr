@@ -76,7 +76,6 @@ impl Pad {
             characters: self.panels.characters_visible(),
             views: self.views.options,
         };
-        let turkish = self.settings.prefs.turkish;
         let menus = if self.tabs.is_empty() {
             vec![
                 file_menu(false, false),
@@ -103,7 +102,7 @@ impl Pad {
                 &self.library,
             )
         };
-        i18n::menus(menus, turkish)
+        i18n::menus(menus)
     }
 
     // Linux has no menu bar outside the window, so its menus always stay here.
@@ -193,7 +192,7 @@ impl Pad {
             let _ = view.update_in(cx, |pad, w, cx| {
                 pad.frame.native_pending = false;
                 if w.is_window_active() {
-                    native_menus(pad.build_menus(), pad.settings.prefs.turkish, cx);
+                    native_menus(pad.build_menus(), cx);
                 }
             });
         })
@@ -227,9 +226,7 @@ impl Pad {
                     .id("exit-post-it")
                     .cursor_pointer()
                     .px_2()
-                    .child(i18n::labels(self.settings.prefs.turkish)(
-                        "Exit Post-It Mode  ·  Esc",
-                    ))
+                    .child(i18n::labels()("Exit Post-It Mode  ·  Esc"))
                     .hover(move |s| s.text_color(rgb(colors.ink)))
                     .on_click(cx.listener(|p, _, w, cx| p.toggle_post_it(w, cx))),
             )
@@ -246,7 +243,7 @@ impl Pad {
         use gpui_kit::component::Icon;
         let fullscreen = w.is_fullscreen();
         let dirty = self.tabs.get(self.active).is_some_and(Tab::dirty);
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let light = |label: &'static str, color: u32, glyph: &'static str, enabled: bool| {
             div()
                 .id(label)
@@ -389,9 +386,7 @@ impl Pad {
                         .cursor_pointer()
                         .text_color(rgb(muted))
                         .px_3()
-                        .child(i18n::labels(self.settings.prefs.turkish)(
-                            "Exit Distraction Free Mode  ·  Esc",
-                        ))
+                        .child(i18n::labels()("Exit Distraction Free Mode  ·  Esc"))
                         .on_click(cx.listener(|p, _, _, cx| p.toggle_focus_mode(cx))),
                 )
             });

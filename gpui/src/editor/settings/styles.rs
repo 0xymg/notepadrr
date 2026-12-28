@@ -250,7 +250,7 @@ impl Pad {
             files: true,
             directories: false,
             multiple: false,
-            prompt: Some(i18n::labels(self.settings.prefs.turkish)("Import theme XML…").into()),
+            prompt: Some(i18n::labels()("Import theme XML…").into()),
         });
         cx.spawn_in(w, async move |view, cx| {
             let Ok(Ok(Some(paths))) = dialog.await else {
@@ -297,7 +297,7 @@ impl Pad {
             return div().into_any_element();
         };
         let prefs = self.settings.prefs;
-        let tr = i18n::labels(prefs.turkish);
+        let tr = i18n::labels();
         let button = |label: &'static str, active: bool| {
             div()
                 .id(label)

@@ -289,7 +289,7 @@ impl Pad {
         colors: Colors,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let frame = div()
             .id("extra-search")
             .capture_action(
@@ -372,7 +372,7 @@ impl Pad {
                         .max_w_full()
                         .truncate()
                         .text_color(rgb(colors.muted))
-                        .child(i18n::message(&panel.message, self.settings.prefs.turkish)),
+                        .child(i18n::message(&panel.message)),
                 )
                 .into_any_element(),
             Extra::Characters { set, .. } => {
@@ -451,7 +451,7 @@ impl Pad {
                             .id("character-search-status")
                             .flex_1()
                             .text_color(rgb(colors.muted))
-                            .child(i18n::message(&panel.message, self.settings.prefs.turkish)),
+                            .child(i18n::message(&panel.message)),
                     )
                     .child(
                         div()
@@ -480,7 +480,7 @@ impl Pad {
         w: &Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let panel = self.find.as_ref().filter(|s| !s.collapsed)?;
         let bounds = panel.bounds(w);
         if let Some(extra) = &panel.extra {
@@ -493,12 +493,7 @@ impl Pad {
             muted,
             soft,
         } = colors;
-        let narrow = bounds.size.width
-            < px(if self.settings.prefs.turkish {
-                618.
-            } else {
-                560.
-            });
+        let narrow = bounds.size.width < px(if i18n::wide() { 618. } else { 560. });
         let paged = self.tabs[self.active]
             .file
             .as_ref()
@@ -710,7 +705,7 @@ impl Pad {
                                 .w(label_width(narrow))
                                 .text_right()
                                 .text_color(rgb(muted))
-                                .child(format!("Panel {}:", i + 1)),
+                                .child(i18n::fill("Panel {}:", &[&(i + 1).to_string()])),
                         )
                         .child(
                             div()
@@ -1195,7 +1190,7 @@ impl Pad {
         let message = if panel.message.is_empty() {
             tr(hint).to_owned()
         } else {
-            i18n::message(&panel.message, self.settings.prefs.turkish)
+            i18n::message(&panel.message)
         };
         let content = div()
             .id("find-form")

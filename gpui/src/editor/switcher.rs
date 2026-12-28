@@ -168,7 +168,7 @@ impl Pad {
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let choice = self.switcher.selected?;
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let tr = i18n::labels();
         let chrome::Colors {
             bg,
             ink,
