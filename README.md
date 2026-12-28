@@ -7,7 +7,7 @@
 <p align="center"><strong>Notepad++ for Mac and Linux, rewritten in Rust.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/0xymg/notepadrr/releases/tag/v1.0.2"><img src="https://img.shields.io/badge/release-1.0.2-e45522" alt="Release 1.0.2"></a>
+  <a href="https://github.com/0xymg/notepadrr/releases/tag/v1.0.3"><img src="https://img.shields.io/badge/release-1.0.3-e45522" alt="Release 1.0.3"></a>
   <a href="#install"><img src="https://img.shields.io/badge/macOS-14%2B-24292f?logo=apple" alt="macOS 14 or later"></a>
   <a href="#linux"><img src="https://img.shields.io/badge/Linux-Wayland%20%7C%20X11-24292f?logo=linux&amp;logoColor=white" alt="Linux with Wayland or X11"></a>
   <a href="#build-on-macos"><img src="https://img.shields.io/badge/Rust-1.95%2B-24292f?logo=rust" alt="Rust 1.95 or later"></a>
@@ -38,7 +38,7 @@ brew install 0xymg/tap/notepadrr
 
 Or use the disk image:
 
-1. Download the DMG for [Apple Silicon](https://github.com/0xymg/notepadrr/releases/download/v1.0.2/NotepadRR-1.0.2-87-arm64-notarized.dmg) or [Intel](https://github.com/0xymg/notepadrr/releases/download/v1.0.2/NotepadRR-1.0.2-87-x86_64-notarized.dmg).
+1. Download the DMG for [Apple Silicon](https://github.com/0xymg/notepadrr/releases/download/v1.0.3/NotepadRR-1.0.3-88-arm64-notarized.dmg) or [Intel](https://github.com/0xymg/notepadrr/releases/download/v1.0.3/NotepadRR-1.0.3-88-x86_64-notarized.dmg).
 2. Open it, drag **NotepadRR** to **Applications**, then eject the disk image.
 
 Launch NotepadRR from Applications. To enable Finder shortcuts or make it your default text editor, open **Settings → Preferences → File Association**. The app is signed with Developer ID and notarized by Apple.
@@ -75,15 +75,15 @@ Homebrew works on Linux too, with the same command as above. Or download a singl
 
 | Distribution | x86_64 | arm64 |
 | --- | --- | --- |
-| Debian and Ubuntu | [deb](https://github.com/0xymg/notepadrr/releases/download/v1.0.2/NotepadRR-1.0.2-87-linux-x86_64.deb) | [deb](https://github.com/0xymg/notepadrr/releases/download/v1.0.2/NotepadRR-1.0.2-87-linux-arm64.deb) |
-| Fedora and openSUSE | [rpm](https://github.com/0xymg/notepadrr/releases/download/v1.0.2/NotepadRR-1.0.2-87-linux-x86_64.rpm) | [rpm](https://github.com/0xymg/notepadrr/releases/download/v1.0.2/NotepadRR-1.0.2-87-linux-arm64.rpm) |
-| Others | [AppImage](https://github.com/0xymg/notepadrr/releases/download/v1.0.2/NotepadRR-1.0.2-87-linux-x86_64.AppImage) | [AppImage](https://github.com/0xymg/notepadrr/releases/download/v1.0.2/NotepadRR-1.0.2-87-linux-arm64.AppImage) |
+| Debian and Ubuntu | [deb](https://github.com/0xymg/notepadrr/releases/download/v1.0.3/NotepadRR-1.0.3-88-linux-x86_64.deb) | [deb](https://github.com/0xymg/notepadrr/releases/download/v1.0.3/NotepadRR-1.0.3-88-linux-arm64.deb) |
+| Fedora and openSUSE | [rpm](https://github.com/0xymg/notepadrr/releases/download/v1.0.3/NotepadRR-1.0.3-88-linux-x86_64.rpm) | [rpm](https://github.com/0xymg/notepadrr/releases/download/v1.0.3/NotepadRR-1.0.3-88-linux-arm64.rpm) |
+| Others | [AppImage](https://github.com/0xymg/notepadrr/releases/download/v1.0.3/NotepadRR-1.0.3-88-linux-x86_64.AppImage) | [AppImage](https://github.com/0xymg/notepadrr/releases/download/v1.0.3/NotepadRR-1.0.3-88-linux-arm64.AppImage) |
 
 Install it with `sudo apt install ./NotepadRR-*.deb` or `sudo dnf install ./NotepadRR-*.rpm`, on openSUSE with `sudo zypper install --allow-unsigned-rpm ./NotepadRR-*.rpm`. Make the AppImage executable and run it. The deb and the rpm add the repository themselves, so new versions come with the updates of your system. Get new versions of the AppImage from the releases.
 
 The guide lists [the differences from the Mac](docs/guide.md#linux).
 
-Every download has a SHA-256 checksum next to it in the [release](https://github.com/0xymg/notepadrr/releases/tag/v1.0.2).
+Every download has a SHA-256 checksum next to it in the [release](https://github.com/0xymg/notepadrr/releases/tag/v1.0.3).
 
 ## Features
 

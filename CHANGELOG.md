@@ -2,7 +2,7 @@
 
 [Download NotepadRR](https://github.com/0xymg/notepadrr/releases) · [Roadmap](ROADMAP.md)
 
-## Unreleased
+## 1.0.3
 
 - The interface speaks German, Spanish, French, Italian, Polish, Brazilian Portuguese, Russian, Simplified Chinese, Japanese and Korean besides English and Turkish. Choose one in **Preferences → General → Interface language**, or **System** to follow the computer. New installations start with **System**, and an update keeps the language you had. No speaker has reviewed the ten new languages yet, so please [report](https://github.com/0xymg/notepadrr/issues/21) wrong texts.
 - About 200 more dialogs and messages follow the interface language, among them Rename, Date and Time, About and Debug Info on a Mac.

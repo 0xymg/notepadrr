@@ -1,8 +1,15 @@
 # NotepadRR release plan
 
-**Release** [1.0.2](https://github.com/0xymg/notepadrr/releases/tag/v1.0.2) · macOS 14+ on Apple Silicon and Intel · Linux · [Releases](https://github.com/0xymg/notepadrr/releases) · [Community testing](https://github.com/0xymg/notepadrr/issues)
+**Release** [1.0.3](https://github.com/0xymg/notepadrr/releases/tag/v1.0.3) · macOS 14+ on Apple Silicon and Intel · Linux · [Releases](https://github.com/0xymg/notepadrr/releases) · [Community testing](https://github.com/0xymg/notepadrr/issues)
 
 [Early milestones](#early-milestones) · [Detailed checklist](#0937--search-and-replacement) · [Verification log](#verification-log) · [Changelog](CHANGELOG.md)
+
+## 1.0.3 — Interface languages
+
+- [x] Offer the interface in German, Spanish, French, Italian, Polish, Brazilian Portuguese, Russian, Simplified Chinese, Japanese and Korean, and follow the language of the system in new installations.
+- [x] Let Escape cancel translated prompts ([#26](https://github.com/0xymg/notepadrr/pull/26)).
+- [ ] Have speakers review the ten new languages ([European](https://github.com/0xymg/notepadrr/issues/21), [Asian](https://github.com/0xymg/notepadrr/issues/22)).
+- [ ] Translate the Finder extension menu, File Associations, import errors and the remaining status messages.
 
 ## 1.0.2 — Updates for downloaded Linux packages
 
