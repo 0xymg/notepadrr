@@ -273,14 +273,18 @@ impl Pad {
             return true;
         }
         let revisions = self.revisions();
-        let tr = i18n::labels(self.settings.prefs.turkish);
+        let turkish = self.settings.prefs.turkish;
+        let tr = i18n::labels(turkish);
         let prompt = w.prompt(
             PromptLevel::Warning,
             tr("Discard changes in this window?"),
             Some(tr(
                 "Unsaved documents and projects in this window will be removed from recovery.",
             )),
-            &[tr("Cancel"), tr("Discard and Close")],
+            &[
+                i18n::answer("Cancel", turkish),
+                i18n::answer("Discard and Close", turkish),
+            ],
             cx,
         );
         cx.spawn_in(w, async move |view, cx| {
@@ -406,24 +410,24 @@ impl Pad {
             self.new_window(Some(id), cx);
             return;
         }
-        let tr = i18n::labels(self.settings.prefs.turkish);
-        let mut names = vec![tr("Cancel").to_string()];
-        names.extend(peers.iter().enumerate().map(|(i, peer)| {
+        let turkish = self.settings.prefs.turkish;
+        let tr = i18n::labels(turkish);
+        let mut buttons = vec![i18n::answer("Cancel", turkish)];
+        buttons.extend(peers.iter().enumerate().map(|(i, peer)| {
             let p = peer.read(cx);
-            format!(
+            PromptButton::new(format!(
                 "{} · {}",
                 i + 1,
                 p.tabs
                     .get(p.active)
                     .map_or(tr("Welcome"), |t| t.title.as_str())
-            )
+            ))
         }));
-        let labels = names.iter().map(String::as_str).collect::<Vec<_>>();
         let answer = w.prompt(
             PromptLevel::Info,
             tr("Move tab to window"),
             Some(&self.tabs[self.active].title),
-            &labels,
+            &buttons,
             cx,
         );
         cx.spawn(async move |source, cx| {
